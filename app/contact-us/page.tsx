@@ -110,7 +110,7 @@ export default function ContactPage() {
                 <div>
                   <span className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Bureau</span>
                   <span className="text-[15px] text-[#000615] font-medium">
-                    14 Clerkenwell Green<br />London EC1R 0DP
+                    14 Clerkenwell Green<br />Gurugran EC1R 0DP
                   </span>
                 </div>
               </div>

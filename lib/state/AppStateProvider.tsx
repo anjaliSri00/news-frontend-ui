@@ -160,48 +160,48 @@ interface AppContextType {
 
 const AppStateContext = createContext<AppContextType | undefined>(undefined);
 
-const LOCAL_STORAGE_KEY = 'lumen_journal_app_state_v1';
+// const LOCAL_STORAGE_KEY = 'lumen_journal_app_state_v1';
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
 
   // Rehydrate after mount to avoid hydration mismatch
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        dispatch({
-          type: 'HYDRATE_STORAGE',
-          payload: {
-            bookmarks: parsed.bookmarks || initialState.bookmarks,
-            wishlist: parsed.wishlist || initialState.wishlist,
-            registeredEvents: parsed.registeredEvents || [],
-            newsletterSubscribed: parsed.newsletterSubscribed || [],
-            comments: parsed.comments || initialState.comments,
-          },
-        });
-      }
-    } catch (e) {
-      console.warn('Could not read from localStorage', e);
-    }
-  }, []);
+  // useEffect(() => {
+  //   try {
+  //     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+  //     if (raw) {
+  //       const parsed = JSON.parse(raw);
+  //       dispatch({
+  //         type: 'HYDRATE_STORAGE',
+  //         payload: {
+  //           bookmarks: parsed.bookmarks || initialState.bookmarks,
+  //           wishlist: parsed.wishlist || initialState.wishlist,
+  //           registeredEvents: parsed.registeredEvents || [],
+  //           newsletterSubscribed: parsed.newsletterSubscribed || [],
+  //           comments: parsed.comments || initialState.comments,
+  //         },
+  //       });
+  //     }
+  //   } catch (e) {
+  //     console.warn('Could not read from localStorage', e);
+  //   }
+  // }, []);
 
   // Save changes to localStorage
-  useEffect(() => {
-    try {
-      const toSave = {
-        bookmarks: state.bookmarks,
-        wishlist: state.wishlist,
-        registeredEvents: state.registeredEvents,
-        newsletterSubscribed: state.newsletterSubscribed,
-        comments: state.comments,
-      };
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(toSave));
-    } catch (e) {
-      console.warn('Could not save to localStorage', e);
-    }
-  }, [state.bookmarks, state.wishlist, state.registeredEvents, state.newsletterSubscribed, state.comments]);
+  // useEffect(() => {
+  //   try {
+  //     const toSave = {
+  //       bookmarks: state.bookmarks,
+  //       wishlist: state.wishlist,
+  //       registeredEvents: state.registeredEvents,
+  //       newsletterSubscribed: state.newsletterSubscribed,
+  //       comments: state.comments,
+  //     };
+  //     // localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(toSave));
+  //   } catch (e) {
+  //     console.warn('Could not save to localStorage', e);
+  //   }
+  // }, [state.bookmarks, state.wishlist, state.registeredEvents, state.newsletterSubscribed, state.comments]);
 
   const showToast = (message: string, type: 'success' | 'info' | 'error' = 'success') => {
     dispatch({ type: 'ADD_TOAST', payload: { message, type } });

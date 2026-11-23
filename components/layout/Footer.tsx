@@ -57,7 +57,7 @@ export function Footer({year}:FooterProps) {
                 <li><Link href="/showroom-showcase" className="hover:text-navy transition-colors">Showroom Showcase</Link></li>
                 <li><Link href="/projects" className="hover:text-navy transition-colors">Projects</Link></li>
                 <li><Link href="/category/products" className="hover:text-navy transition-colors">Products</Link></li>
-                <li><Link href="/contact-us" className="hover:text-navy transition-colors">Contact &amp; submissions</Link></li>
+                <li><Link href="/contact-us" className="hover:text-navy transition-colors">Contact Us</Link></li>
               </ul>
             </div>
 

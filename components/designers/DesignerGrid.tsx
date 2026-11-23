@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from '@/lib/router';
 import { Designer } from '@/types/editorial';
+import { ArrowRight } from 'lucide-react';
 
 export function DesignerGrid({ designers }: { designers: Designer[] }) {
   if (designers.length === 0) return null;
@@ -49,7 +50,7 @@ export function DesignerGrid({ designers }: { designers: Designer[] }) {
                 
                 <div className="mt-auto pt-4 border-t border-gray-100 flex justify-between items-center">
                   <span className="text-sm text-gray-500 line-clamp-1">{designer.excerpt}</span>
-                  <span className="material-symbols-outlined text-primary group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                  <span className="material-symbols-outlined text-primary group-hover:translate-x-1 -rotate-45 transition-transform"><ArrowRight/></span>
                 </div>
               </div>
             </Link>
