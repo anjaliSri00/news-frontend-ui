@@ -43,14 +43,14 @@ export function Header() {
 
           {/* RIGHT: Search, Sign in, CTA, mobile menu */}
           <div className="flex items-center gap-4 sm:gap-6 shrink-0">
-            <button
+            {/* <button
               onClick={openSearch}
               aria-label="Open search"
               className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-slate-700 hover:text-navy transition-colors"
             >
               <Search className="w-4 h-4 text-navy" />
               <span className="hidden sm:inline font-medium">Search</span>
-            </button>
+            </button> */}
   {isLoading && (
               <span
                 aria-hidden
@@ -59,12 +59,20 @@ export function Header() {
             )}
 
             {!isLoading && !isAuthed && (
+              <div className='flex gap-2'>
               <Link
                 href="/signin"
                 className="hidden sm:inline text-xs uppercase tracking-[0.12em] font-medium text-slate-700 hover:text-navy transition-colors"
               >
-                Sign in
+                Sign in /
               </Link>
+              <Link
+                href="/register"
+                className="hidden sm:inline text-xs uppercase tracking-[0.12em] font-medium text-slate-700 hover:text-navy transition-colors"
+              >
+                Signup
+              </Link>
+              </div>
             )}
 
             {!isLoading && isAuthed && (
