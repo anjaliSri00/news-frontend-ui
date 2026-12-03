@@ -4,7 +4,7 @@ import { Inter, Lora, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { cacheLife } from 'next/cache';
 import { AppStateProvider } from '@/lib/state/AppStateProvider';
-import { AuthProvider } from './providers'; // ← NEW
+import { AuthProvider } from './providers';
 import { TopUtilityBar } from '@/components/layout/TopUtilityBar';
 import { Header } from '@/components/layout/Header';
 import { Nav } from '@/components/layout/Nav';
@@ -41,7 +41,6 @@ export const metadata: Metadata = {
 async function getMastheadDate() {
   'use cache';
   cacheLife('days');
-
   const now = new Date();
   const year = now.getUTCFullYear();
   const dateLabel = new Intl.DateTimeFormat('en-GB', {
@@ -53,7 +52,6 @@ async function getMastheadDate() {
   })
     .format(now)
     .toUpperCase();
-
   return { year, dateLabel };
 }
 
@@ -66,25 +64,30 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable} ${lora.variable}`}>
+      <head>
+        {/* ← ADD THIS — Material Symbols icon font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+        />
+      </head>
       <body
         className="min-h-screen overflow-x-hidden w-full max-w-full flex flex-col bg-white text-slate-700 antialiased selection:bg-blue-100 selection:text-blue-900"
         suppressHydrationWarning
       >
-        <AuthProvider>  
+        <AuthProvider>
           <AppStateProvider>
             <TopUtilityBar dateLabel={dateLabel} />
             <Suspense fallback={<div>Loading....</div>}>
-            <Header />
-             <Nav />
+              <Header />
+              <Nav />
             </Suspense>
-           <Ticker />
+            <Ticker />
             <main className="grow w-full min-w-0">{children}</main>
             <Footer year={year} />
 
             <SearchOverlay />
             <LightboxModal />
-            {/* <VideoPlayerModal />
-            <RegisterEventModal /> */}
             <ToastContainer />
             <BackToTop />
           </AppStateProvider>

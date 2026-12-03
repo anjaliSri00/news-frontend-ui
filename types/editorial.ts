@@ -1,4 +1,4 @@
-// Types for Website Event API
+// Types for Website Event API : editorial.ts
 
 export interface EventItem {
   id: string;
@@ -103,6 +103,8 @@ export interface FurnitureItem {
   featured_image_url: string | null;
   layout_type: string;
   published_at: string | null;
+  price_range?: string;   // ← add if missing
+  // brand?: string;  
 }
 
 

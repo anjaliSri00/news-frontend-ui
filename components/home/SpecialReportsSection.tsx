@@ -62,7 +62,7 @@ export function SpecialReportsSection() {
         <SectionHeader
           kicker="Original research / Deeper understanding"
           title="Special Reports"
-          // viewAllHref="/reports"
+          viewAllHref="/category/special-reports"
           viewAllText="View all reports"
           dark
         />

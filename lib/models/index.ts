@@ -176,3 +176,27 @@ export interface CommentItem {
   content: string;
   createdAt: string;
 }
+
+export interface Article {
+  id: string;
+  slug?: string;   
+  title: string;
+  deck: string;              // ← not excerpt!
+  category: CategorySlug;    // ← not string!
+  categoryName: string;      // ← required
+  subCategory?: string;
+  kicker?: string;
+  author: Author;            // ← object, not string!
+  date: string;
+  readTime: string;          // ← string, not number!
+  imageUrl: string;          // ← not image!
+  imageAlt: string;          // ← required
+  caption?: string;
+  content: string[];         // ← array, not string!
+  // pullQuote?: {...};
+  tags: string[];
+  featured?: boolean;
+  trendingRank?: number;
+  readCount?: string;
+  location?: string;
+}

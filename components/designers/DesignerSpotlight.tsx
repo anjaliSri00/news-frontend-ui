@@ -12,11 +12,12 @@ export function DesignerSpotlight({ designer }: { designer: Designer }) {
         <span className="text-sm text-gray-500">Interview Series Vol. XII</span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center bg-[#F9F8F6] p-8 md:p-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center bg-surface-offwhite p-8 md:p-12">
         
         {/* Left Image */}
-        <div className="lg:col-span-5 h-[500px] relative overflow-hidden bg-gray-200">
+        <div className="lg:col-span-5 h-125 relative overflow-hidden bg-gray-200">
           {image && (
+            // eslint-disable-next-line @next/next/no-img-element
             <img src={image} alt={designer.name} className="w-full h-full object-cover" />
           )}
           <div className="absolute bottom-4 left-4 bg-primary text-white px-3 py-1 text-xs font-semibold uppercase tracking-wider">

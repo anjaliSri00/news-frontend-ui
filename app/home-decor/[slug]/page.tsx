@@ -119,7 +119,7 @@ export default function HomeDecorDetailPage() {
 
       {article.featured_image && (
         <section className="max-w-6xl mx-auto px-4 sm:px-6 mb-12">
-          <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100">
+          <div className="aspect-video w-full overflow-hidden bg-slate-100">
             <img src={article.featured_image} alt={article.title} className="w-full h-full object-cover" />
           </div>
         </section>

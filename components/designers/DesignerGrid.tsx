@@ -64,7 +64,6 @@ export function DesignerGrid({ designers }: { designers: Designer[] }) {
           Load More Visionaries
         </button>
       </div>
-
     </section>
   );
 }
