@@ -1,67 +1,15 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Link } from "../../lib/router";
 import { SectionHeader } from "../shared/SectionHeader";
-import { useAppState } from "../../lib/state/AppStateProvider";
-import fetchApiResponse from "@/helper/api_data_store";
+import type { HomeDecorArticle } from "@/types/homedecor";
 
-interface NewsItem {
-  id: string;
-  code: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  featured_image: string;
-  category: string;
-  tags: string[];
-  published_at: string | null;
-  room_type: string;
-  style: string;
-  layout_type: "featured" | "medium" | "compact";
-  views: number;
-  likes: number;
-  read_time?: number;
+interface HomeDecorSectionProps {
+  articles: HomeDecorArticle[];
 }
 
-interface HomeDecorResponse {
-  home_decor: NewsItem[];
-}
-
-export function HomeDecorSection() {
-
-  const [articles, setArticles] = useState<NewsItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function fetchHomeDecor() {
-      try {
-        const res = await fetchApiResponse<HomeDecorResponse>(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/home-decor`,
-        );
-
-        if (res.meta?.status === 200 && isMounted) {
-          setArticles(res.data?.home_decor ?? []);
-        }
-      } catch (error) {
-        console.error("Failed to load home decor articles:", error);
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    fetchHomeDecor();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
+export function HomeDecorSection({
+  articles,
+}: HomeDecorSectionProps) {
   const formatDate = (date: string | null) => {
     if (!date) return "";
 
@@ -83,25 +31,19 @@ export function HomeDecorSection() {
       .join(" ");
 
   const renderArticleImage = (
-    article: NewsItem,
+    article: HomeDecorArticle,
     aspectClass: string,
     imageClass: string,
   ) => (
     <div
       className={`relative ${aspectClass} overflow-hidden bg-slate-100 border border-slate-100`}
     >
-      {!imageErrors[article.id] && article.featured_image ? (
+      {article.featured_image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={article.featured_image}
           alt={article.title}
           referrerPolicy="no-referrer"
-          onError={() =>
-            setImageErrors((prev) => ({
-              ...prev,
-              [article.id]: true,
-            }))
-          }
           className={imageClass}
           loading="lazy"
         />
@@ -113,7 +55,7 @@ export function HomeDecorSection() {
     </div>
   );
 
-  const renderArticleMeta = (article: NewsItem) => (
+  const renderArticleMeta = (article: HomeDecorArticle) => (
     <div className="text-xs text-slate-400">
       {formatDate(article.published_at)}
       {article.read_time ? (
@@ -124,6 +66,7 @@ export function HomeDecorSection() {
       ) : null}
     </div>
   );
+
   const featured = articles.find(
     (article) => article.layout_type === "featured",
   );
@@ -146,17 +89,12 @@ export function HomeDecorSection() {
           viewAllText="View all Home Decor"
         />
 
-        {isLoading ? (
-          <div className="py-12 text-center text-sm text-slate-500">
-            Loading home decor articles...
-          </div>
-        ) : articles.length === 0 ? (
+        {articles.length === 0 ? (
           <div className="py-12 text-center text-sm text-slate-500">
             No home decor articles available right now.
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-9 gap-8 lg:gap-10">
-            {/* Main featured article */}
             {featured && (
               <div className="lg:col-span-4 flex flex-col group">
                 {renderArticleImage(
@@ -164,7 +102,7 @@ export function HomeDecorSection() {
                   "aspect-[6/3] mb-4",
                   "w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]",
                 )}
-                
+
                 <div className="text-xs uppercase tracking-wider text-slate-600 mb-1 font-bold">
                   {formatCategory(featured.category)}
                 </div>
@@ -183,7 +121,6 @@ export function HomeDecorSection() {
               </div>
             )}
 
-            {/* Secondary image article */}
             {mediumArticles.map((article) => (
               <div
                 key={article.id}
@@ -200,7 +137,9 @@ export function HomeDecorSection() {
                 </div>
 
                 <h4 className="text-[22px] font-lora text-navy leading-snug mb-2">
-                  <Link href={`/home-decor/${article.slug}`}>{article.title}</Link>
+                  <Link href={`/home-decor/${article.slug}`}>
+                    {article.title}
+                  </Link>
                 </h4>
 
                 <p className="text-xs text-slate-600 leading-relaxed mb-3 line-clamp-3">
@@ -211,7 +150,6 @@ export function HomeDecorSection() {
               </div>
             ))}
 
-            {/* Remaining text-focused articles */}
             <div className="lg:col-span-2 flex flex-col justify-start divide-y divide-slate-200">
               {compactArticles.map((article, index) => (
                 <div

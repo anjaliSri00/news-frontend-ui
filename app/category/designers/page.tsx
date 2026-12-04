@@ -30,7 +30,6 @@ export default async function DesignersPage() {
     console.error('Failed to load designers:', err);
   }
 
-  // First designer as spotlight, rest for grid
   const spotlightDesigner = designers[0];
   const gridDesigners = designers.slice(1);
 

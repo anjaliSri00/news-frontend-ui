@@ -1,44 +1,22 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useAppState } from '../../lib/state/AppStateProvider';
 import { NewsletterBand } from '../shared/NewsletterBand';
-import { Heart, ArrowUpDown, Loader2 } from 'lucide-react';
-import fetchApiResponse from '../../helper/api_data_store';
-import { ProductItem } from '../../types/editorial';
+import { ProductItem } from '@/types/editorial';
+import { ArrowUpDown, Heart } from 'lucide-react';
+interface ProductsPageProps {
+  products: ProductItem[];
+}
 
-export function ProductsPage() {
+export function ProductsPage({
+  products,
+}: ProductsPageProps) {
+
   const { toggleWishlist, state } = useAppState();
-
-  const [products, setProducts] = useState<ProductItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [sortBy, setSortBy] = useState<'featured' | 'name' | 'category'>('featured');
 
-  // ── Fetch from API ──────────────────────────────────────────────
-  useEffect(() => {
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const res = await fetchApiResponse<{ products: ProductItem[] }>(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/products`,
-        );
-        if (cancelled) return;
-        if (res.meta?.status === 200) {
-          setProducts(res.data?.products ?? []);
-        }
-      } catch (err) {
-        console.error('Failed to fetch products:', err);
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   // Categories derived from API data so no chip is ever empty
   const categories = useMemo(() => {
@@ -127,11 +105,7 @@ export function ProductsPage() {
         </div>
 
         {/* Loading / Empty / Product Cards Grid */}
-        {isLoading ? (
-          <div className="py-16 flex justify-center">
-            <Loader2 className="w-8 h-8 animate-spin text-navy" />
-          </div>
-        ) : filtered.length === 0 ? (
+        { filtered.length === 0 ? (
           <div className="py-16 text-center text-slate-500 text-sm">
             No products available yet.
           </div>

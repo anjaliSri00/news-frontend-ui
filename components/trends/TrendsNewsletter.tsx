@@ -1,59 +1,98 @@
-"use client";
-
-import React from 'react';
+// components/trends/TrendsNewsletter.tsx
+'use client';
 
 export function TrendsNewsletter() {
   return (
-    <section className="w-full px-6 py-16 bg-[#F9F8F6]">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        
-        {/* Newsletter Form */}
-        <div className="lg:col-span-7 bg-white p-8 md:p-12 space-y-6">
-          <div className="space-y-2">
-            <span className="text-[12px] uppercase tracking-[0.25em] text-[#8C3F2E] font-semibold block">
-              Bi-Weekly Research Dossier
-            </span>
-            <h3 className="font-serif text-3xl md:text-4xl text-[#000615] tracking-tight">
-              Trend Intelligence in Your Atelier
-            </h3>
-            <p className="text-[15px] text-gray-500 font-light max-w-xl">
-              Receive confidential chromatic palettes, material spec audits, and sociological interior forecasts.
-            </p>
-          </div>
-          
-          <form className="flex flex-col sm:flex-row gap-3 pt-2" onSubmit={(e) => e.preventDefault()}>
-            <input 
-              className="flex-1 bg-[#F9F8F6] text-[13px] px-4 py-3.5 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-black transition-all" 
-              placeholder="atelier@architecturedesk.com" 
-              type="email" 
-            />
-            <button className="bg-[#000615] text-white text-[12px] uppercase tracking-widest px-8 py-3.5 hover:bg-[#8C3F2E] transition-colors font-semibold whitespace-nowrap" type="submit">
-              Request Access
-            </button>
-          </form>
-        </div>
+    <section className="w-full px-gutter py-16 bg-surface-offwhite">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
+          {/* Form (col 7) */}
+          <div className="lg:col-span-7 bg-surface-container-lowest p-8 md:p-12 space-y-6">
+            <div className="space-y-2">
+              <span className="font-label-md text-label-md uppercase tracking-[0.25em] text-accent-rust font-semibold block">
+                Bi-Weekly Research Dossier
+              </span>
+              <h3 className="font-headline-lg text-headline-lg font-serif text-primary tracking-tight">
+                Trend Intelligence in Your Atelier
+              </h3>
+              <p className="font-body-md text-body-md text-on-surface-variant font-light max-w-xl">
+                Receive confidential chromatic palettes, material spec audits, and sociological interior forecasts before they enter market circulation. Written for practicing studios.
+              </p>
+            </div>
 
-        {/* Archival Links */}
-        <div className="lg:col-span-5 bg-white p-8 md:p-10 space-y-6">
-          <div className="space-y-1">
-            <span className="text-[12px] uppercase tracking-widest text-[#000615] font-semibold block">
-              Published Forecast Monographs
-            </span>
-            <span className="text-[13px] text-gray-500">
-              Exhaustive 80-page print volumes available in slipcase
-            </span>
+            <form
+              className="flex flex-col sm:flex-row gap-3 pt-2"
+              onSubmit={(e) => e.preventDefault()}
+            >
+              <input
+                className="flex-1 bg-surface-offwhite font-body-sm text-body-sm px-4 py-3.5 text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                placeholder="atelier@architecturedesk.com"
+                type="email"
+              />
+              <button
+                className="bg-primary text-on-primary font-label-md text-label-md uppercase tracking-widest px-8 py-3.5 hover:bg-accent-rust transition-colors font-semibold whitespace-nowrap"
+                type="submit"
+              >
+                Request Access
+              </button>
+            </form>
+
+            <div className="flex items-center gap-4 font-body-sm text-body-sm text-secondary pt-2">
+              <span className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent-rust" />
+                Curated by London &amp; Basel Bureaus
+              </span>
+              <span>•</span>
+              <span>No commercial placement</span>
+            </div>
           </div>
-          <ul className="space-y-4 text-[15px]">
-            <li className="flex items-start justify-between pb-3.5 border-b border-gray-100">
-              <div>
-                <a className="font-serif text-lg text-[#000615] hover:text-[#8C3F2E] transition-colors block" href="#">
-                  Volume IV: The Vernacular Tactile
-                </a>
-                <span className="text-[13px] text-gray-500">Autumn / Winter 2026 Edition</span>
-              </div>
-              <span className="text-[12px] text-[#8C3F2E] uppercase font-semibold">Available</span>
-            </li>
-          </ul>
+
+          {/* Monographs (col 5) */}
+          <div className="lg:col-span-5 bg-surface-container-lowest p-8 md:p-10 space-y-6">
+            <div className="space-y-1">
+              <span className="font-label-md text-label-md uppercase tracking-widest text-primary font-semibold block">
+                Published Forecast Monographs
+              </span>
+              <span className="font-body-sm text-body-sm text-secondary">
+                Exhaustive 80-page print volumes available in slipcase
+              </span>
+            </div>
+            <ul className="space-y-4 font-body-md text-body-md">
+              <li className="flex items-start justify-between pb-3.5">
+                <div>
+                  <a className="font-serif text-headline-sm text-primary hover:text-accent-rust transition-colors block" href="#">
+                    Volume IV: The Vernacular Tactile
+                  </a>
+                  <span className="font-body-sm text-body-sm text-secondary">Autumn / Winter 2026 Edition</span>
+                </div>
+                <span className="font-label-md text-label-md text-accent-rust uppercase font-semibold">Available</span>
+              </li>
+              <li className="flex items-start justify-between pb-3.5">
+                <div>
+                  <a className="font-serif text-headline-sm text-primary hover:text-accent-rust transition-colors block" href="#">
+                    Volume III: Monolithic Stone &amp; Light
+                  </a>
+                  <span className="font-body-sm text-body-sm text-secondary">Spring / Summer 2026 Archive</span>
+                </div>
+                <span className="font-label-md text-label-md text-secondary uppercase font-semibold">Backorder</span>
+              </li>
+              <li className="flex items-start justify-between pb-3.5">
+                <div>
+                  <a className="font-serif text-headline-sm text-primary hover:text-accent-rust transition-colors block" href="#">
+                    Volume II: Quiet Electronics
+                  </a>
+                  <span className="font-body-sm text-body-sm text-secondary">Annual Special Dossier 2025</span>
+                </div>
+                <span className="font-label-md text-label-md text-outline uppercase font-semibold">Archive</span>
+              </li>
+            </ul>
+            <div className="pt-2">
+              <a className="font-label-md text-label-md uppercase tracking-widest text-primary font-semibold hover:text-accent-rust transition-colors inline-flex items-center gap-1" href="#">
+                <span>View Archival Slipcase Library</span>
+                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>

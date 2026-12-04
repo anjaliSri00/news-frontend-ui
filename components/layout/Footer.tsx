@@ -41,7 +41,7 @@ export function Footer({year}:FooterProps) {
               <ul className="space-y-2">
                 <li><Link href="/category/home-decor" className="hover:text-navy transition-colors">Home Decor</Link></li>
                 <li><Link href="/category/events" className="hover:text-navy transition-colors">Events</Link></li>
-                <li><Link href="/trends" className="hover:text-navy transition-colors">Trends</Link></li>
+                <li><Link href="/category/trends" className="hover:text-navy transition-colors">Trends</Link></li>
                 <li><Link href="/category/designers" className="hover:text-navy transition-colors">Designers</Link></li>
                 <li><Link href="/category/design-tech" className="hover:text-navy transition-colors">Design Tech</Link></li>
               </ul>
@@ -54,8 +54,8 @@ export function Footer({year}:FooterProps) {
               </h4>
               <ul className="space-y-2">
                 <li><Link href="/category/furniture" className="hover:text-navy transition-colors">Furniture</Link></li>
-                <li><Link href="/showroom-showcase" className="hover:text-navy transition-colors">Showroom Showcase</Link></li>
-                <li><Link href="/projects" className="hover:text-navy transition-colors">Projects</Link></li>
+                <li><Link href="/category/showroom-showcase" className="hover:text-navy transition-colors">Showroom Showcase</Link></li>
+                <li><Link href="/category/projects" className="hover:text-navy transition-colors">Projects</Link></li>
                 <li><Link href="/category/products" className="hover:text-navy transition-colors">Products</Link></li>
                 <li><Link href="/contact-us" className="hover:text-navy transition-colors">Contact Us</Link></li>
               </ul>

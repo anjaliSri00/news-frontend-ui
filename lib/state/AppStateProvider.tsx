@@ -1,7 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
-import { CommentItem, EventItem, MediaItem, ProjectItem } from '../models';
+import React, { createContext, useContext, useReducer, ReactNode } from 'react';
+import { CommentItem, MediaItem } from '../models';
 
 export interface ToastMessage {
   id: string;
@@ -9,17 +9,42 @@ export interface ToastMessage {
   message: string;
 }
 
+/**
+ * Minimal shape required by the registration modal.
+ * Both `EventItem` (events page) and `FormattedEvent` (home section) satisfy this.
+ */
+export interface RegisterableEvent {
+  id: string;
+  title: string;
+  start_date: string;
+  end_date?: string | null;
+  venue?: string;
+  city?: string;
+  country?: string;
+  category?: string;
+  excerpt?: string;
+  /** Cover image — either API field name works */
+  featured_image?: string | null;
+  featured_image_url?: string | null;
+}
+
 export interface AppState {
-  bookmarks: string[]; // article IDs
-  wishlist: string[]; // product IDs
+  bookmarks: string[];
+  wishlist: string[];
   registeredEvents: { eventId: string; email: string; name: string }[];
-  newsletterSubscribed: string[]; // emails
+  newsletterSubscribed: string[];
   comments: Record<string, CommentItem[]>;
   searchOverlayOpen: boolean;
   toasts: ToastMessage[];
-  activeLightbox: { isOpen: boolean; currentImage: string; title: string; index?: number; total?: number } | null;
+  activeLightbox: {
+    isOpen: boolean;
+    currentImage: string;
+    title: string;
+    index?: number;
+    total?: number;
+  } | null;
   activeVideoModal: MediaItem | null;
-  activeRegisterModal: EventItem | null;
+  activeRegisterModal: RegisterableEvent | null;
 }
 
 type Action =
@@ -35,7 +60,7 @@ type Action =
   | { type: 'CLOSE_LIGHTBOX' }
   | { type: 'OPEN_VIDEO_MODAL'; payload: MediaItem }
   | { type: 'CLOSE_VIDEO_MODAL' }
-  | { type: 'OPEN_REGISTER_MODAL'; payload: EventItem }
+  | { type: 'OPEN_REGISTER_MODAL'; payload: RegisterableEvent }
   | { type: 'CLOSE_REGISTER_MODAL' }
   | { type: 'HYDRATE_STORAGE'; payload: Partial<AppState> };
 
@@ -51,7 +76,8 @@ const initialState: AppState = {
         articleId: 'copenhagen-courtyard-homes',
         authorName: 'Søren Kierk',
         authorEmail: 'soren@nordicspatial.dk',
-        content: 'The acoustic dampening of the Bornholm granite lintels and unpolished lime plaster in this project is extraordinary in person.',
+        content:
+          'The acoustic dampening of the Bornholm granite lintels and unpolished lime plaster in this project is extraordinary in person.',
         createdAt: '14 Oct 2026, 11:15 GMT',
       },
       {
@@ -59,7 +85,8 @@ const initialState: AppState = {
         articleId: 'copenhagen-courtyard-homes',
         authorName: 'Helena Bergqvist',
         authorEmail: 'helena@arch.se',
-        content: 'Crucially, Clara Voss proves that collective winter gardens can be warm without skyrocketing district heating loads.',
+        content:
+          'Crucially, Clara Voss proves that collective winter gardens can be warm without skyrocketing district heating loads.',
         createdAt: '14 Oct 2026, 14:40 GMT',
       },
     ],
@@ -154,54 +181,14 @@ interface AppContextType {
   closeLightbox: () => void;
   openVideoModal: (item: MediaItem) => void;
   closeVideoModal: () => void;
-  openRegisterModal: (event: EventItem) => void;
+  openRegisterModal: (event: RegisterableEvent) => void;
   closeRegisterModal: () => void;
 }
 
 const AppStateContext = createContext<AppContextType | undefined>(undefined);
 
-// const LOCAL_STORAGE_KEY = 'lumen_journal_app_state_v1';
-
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
-
-  // Rehydrate after mount to avoid hydration mismatch
-  // useEffect(() => {
-  //   try {
-  //     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-  //     if (raw) {
-  //       const parsed = JSON.parse(raw);
-  //       dispatch({
-  //         type: 'HYDRATE_STORAGE',
-  //         payload: {
-  //           bookmarks: parsed.bookmarks || initialState.bookmarks,
-  //           wishlist: parsed.wishlist || initialState.wishlist,
-  //           registeredEvents: parsed.registeredEvents || [],
-  //           newsletterSubscribed: parsed.newsletterSubscribed || [],
-  //           comments: parsed.comments || initialState.comments,
-  //         },
-  //       });
-  //     }
-  //   } catch (e) {
-  //     console.warn('Could not read from localStorage', e);
-  //   }
-  // }, []);
-
-  // Save changes to localStorage
-  // useEffect(() => {
-  //   try {
-  //     const toSave = {
-  //       bookmarks: state.bookmarks,
-  //       wishlist: state.wishlist,
-  //       registeredEvents: state.registeredEvents,
-  //       newsletterSubscribed: state.newsletterSubscribed,
-  //       comments: state.comments,
-  //     };
-  //     // localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(toSave));
-  //   } catch (e) {
-  //     console.warn('Could not save to localStorage', e);
-  //   }
-  // }, [state.bookmarks, state.wishlist, state.registeredEvents, state.newsletterSubscribed, state.comments]);
 
   const showToast = (message: string, type: 'success' | 'info' | 'error' = 'success') => {
     dispatch({ type: 'ADD_TOAST', payload: { message, type } });
@@ -239,7 +226,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const subscribeNewsletter = (email: string) => {
     dispatch({ type: 'SUBSCRIBE_NEWSLETTER', payload: email });
-    showToast(`Subscribed! "The Daily Brief" will arrive at ${email} every weekday morning.`, 'success');
+    showToast(
+      `Subscribed! "The Daily Brief" will arrive at ${email} every weekday morning.`,
+      'success'
+    );
   };
 
   const addComment = (articleId: string, authorName: string, authorEmail: string, content: string) => {
@@ -262,10 +252,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'OPEN_LIGHTBOX', payload: { currentImage, title } });
   const closeLightbox = () => dispatch({ type: 'CLOSE_LIGHTBOX' });
 
-  const openVideoModal = (item: MediaItem) => dispatch({ type: 'OPEN_VIDEO_MODAL', payload: item });
+  const openVideoModal = (item: MediaItem) =>
+    dispatch({ type: 'OPEN_VIDEO_MODAL', payload: item });
   const closeVideoModal = () => dispatch({ type: 'CLOSE_VIDEO_MODAL' });
 
-  const openRegisterModal = (event: EventItem) => dispatch({ type: 'OPEN_REGISTER_MODAL', payload: event });
+  const openRegisterModal = (event: RegisterableEvent) =>
+    dispatch({ type: 'OPEN_REGISTER_MODAL', payload: event });
   const closeRegisterModal = () => dispatch({ type: 'CLOSE_REGISTER_MODAL' });
 
   return (

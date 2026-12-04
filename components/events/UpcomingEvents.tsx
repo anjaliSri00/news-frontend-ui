@@ -1,63 +1,63 @@
-import React from 'react';
-import { EventItem } from '@/types/editorial';
+// components/events/UpcomingEvents.tsx
+import type { EventItem } from '@/types/editorial';
+import { dayOfMonth, monthShort } from '@/types/format';
 
-export function UpcomingEvents({ events }: { events: EventItem[] }) {
-  if (events.length === 0) return null;
+interface UpcomingEventsProps {
+  events: EventItem[];
+}
 
+export function UpcomingEvents({ events }: UpcomingEventsProps) {
   return (
-    <section className="w-full px-6 py-12">
+    <section className="w-full px-gutter py-space-lg">
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h4 className="text-[11px] font-bold uppercase tracking-widest text-gray-500">
+        <div className="flex items-center justify-between mb-space-md">
+          <h4 className="font-label-md uppercase tracking-widest text-on-surface-variant">
             Upcoming Events ({events.length})
           </h4>
-          <span className="text-[13px] text-gray-500">Showing chronological schedule</span>
+          <span className="font-body-sm text-on-surface-variant">Showing chronological schedule</span>
         </div>
 
-        <div className="flex flex-col gap-4">
-          {events.map((event) => {
-            const dateObj = new Date(event.start_date);
-            const month = dateObj.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
-            const day = dateObj.getDate().toString().padStart(2, '0');
-
-            return (
-              <div key={event.id} className="bg-white p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 transition-all hover:shadow-md border border-gray-100">
-                
-                <div className="flex items-center gap-6">
-                  {/* Date Badge */}
-                  <div className="bg-[#000615] text-white p-3 text-center min-w-17.5">
-                    <span className="block text-[10px] font-bold uppercase tracking-widest text-blue-200">{month}</span>
-                    <span className="block font-serif text-2xl">{day}</span>
-                  </div>
-                  
-                  <div>
-                    <div className="flex items-center gap-3 mb-1">
-                      <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 border border-gray-200 text-gray-600 font-bold">
-                        {event.category?.[0] || 'Event'}
-                      </span>
-                      <span className="text-[13px] text-gray-500">• {event.city}, {event.country}</span>
-                    </div>
-                    <h3 className="font-serif text-xl text-[#000615] mb-1">{event.title}</h3>
-                    <p className="text-[13px] text-gray-500">{event.venue}</p>
-                  </div>
+        <div className="flex flex-col gap-space-md">
+          {events.map((event) => (
+            <div
+              key={event.id}
+              className="bg-surface-container-lowest p-space-md flex flex-col md:flex-row justify-between items-start md:items-center gap-space-md transition-all hover:shadow-md"
+            >
+              <div className="flex items-center gap-space-md">
+                {/* Date Badge */}
+                <div className="bg-primary text-on-primary p-space-sm text-center min-w-[70px]">
+                  <span className="block font-label-md uppercase tracking-widest text-primary-fixed-dim">
+                    {monthShort(event.start_date)}
+                  </span>
+                  <span className="block font-headline-md text-on-primary">
+                    {dayOfMonth(event.start_date)}
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-4 w-full md:w-auto justify-end">
-                  {event.ticket_price && (
-                    <span className="text-[13px] text-gray-500 hidden xl:inline">{event.ticket_price}</span>
-                  )}
-                  <a 
-                    href={event.registration_url || '#'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bg-[#000615] text-white px-6 py-2.5 text-[11px] font-bold uppercase tracking-wider hover:bg-navy transition-colors"
-                  >
-                    Register
-                  </a>
+                <div>
+                  <div className="flex items-center gap-space-sm mb-1">
+                    <span className="text-xs uppercase tracking-wider px-2 py-0.5 border border-border-subtle text-on-surface-variant font-label-md">
+                      {event.event_type}
+                    </span>
+                    <span className="font-body-sm text-on-surface-variant">
+                      • {event.city}, {event.country}
+                    </span>
+                  </div>
+                  <h3 className="font-headline-sm text-primary mb-1">{event.title}</h3>
+                  <p className="font-body-sm text-on-surface-variant">{event.venue}</p>
                 </div>
               </div>
-            );
-          })}
+
+              <div className="flex items-center gap-space-sm w-full md:w-auto justify-end">
+                <a
+                  href={event.article_url ?? '#'}
+                  className="bg-primary text-on-primary px-space-md py-space-xs font-label-md uppercase tracking-wider hover:bg-primary-container transition-colors"
+                >
+                  Register
+                </a>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from '../../lib/router';
-import { Loader2 } from 'lucide-react';
-import fetchApiResponse from '../../helper/api_data_store';
+import React, {
+  useMemo,
+  useState,
+} from 'react';
 
-interface NewsItem {
+import { Link } from '../../lib/router';
+
+export interface NewsItem {
   id: string;
   slug: string;
   title: string;
@@ -16,35 +18,15 @@ interface NewsItem {
   published_at: string | null;
 }
 
-export function SpecialReportsPage() {
-  const [reports, setReports] = useState<NewsItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [activeCategory, setActiveCategory] = useState<string>('All');
+interface SpecialReportsPageProps {
+  reports: NewsItem[];
+}
 
-  // ── Fetch all special reports ─────────────────────────────────
-  useEffect(() => {
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const res = await fetchApiResponse<{ news: NewsItem[] }>(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/news?news_type=special`,
-        );
-        if (cancelled) return;
-        if (res.meta?.status === 200) {
-          setReports(res.data?.news ?? []);
-        }
-      } catch (err) {
-        console.error('Failed to load special reports:', err);
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+export function SpecialReportsPage({
+  reports,
+}: SpecialReportsPageProps) {
+  const [activeCategory, setActiveCategory] =
+    useState<string>('All');
 
   // Categories derived from data so chips always match content
   const categories = useMemo(() => {
@@ -109,11 +91,7 @@ export function SpecialReportsPage() {
       </div>
 
       {/* Loading / Empty / Grid */}
-      {isLoading ? (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20 flex justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-white" />
-        </div>
-      ) : filtered.length === 0 ? (
+      {filtered.length === 0 ? (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20 text-center text-slate-400 text-sm">
           No special reports available yet.
         </div>

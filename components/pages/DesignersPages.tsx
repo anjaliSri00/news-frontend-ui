@@ -2,10 +2,10 @@
 
 import React from 'react';
 import { useRouter, Link } from '../../lib/router';
-import { getAllDesigners, getDesignerById, getArticlesByCategory } from '../../lib/services';
+import { getAllDesigners, getArticlesByCategory } from '../../lib/services';
 import { ArticleCard } from '../shared/ArticleCard';
 import { NewsletterBand } from '../shared/NewsletterBand';
-import { ArrowLeft, ArrowUpRight, MapPin, Calendar, Compass } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, MapPin } from 'lucide-react';
 import { Designer } from '@/lib/models';
 
 export function DesignersListPage() {

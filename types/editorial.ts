@@ -1,23 +1,38 @@
-// Types for Website Event API : editorial.ts
+// // Types for Website Event API : editorial.ts
 
+
+export type EventLayoutType = 'banner' | 'list' | 'grid';
+export type EventCategory = 'Symposium' | 'Fair' | 'Exhibition' | 'Lecture';
+
+// types/editorial.ts
 export interface EventItem {
   id: string;
   code: string;
   title: string;
   slug: string;
   excerpt: string;
-  content?: string;
-  category: string[]; // e.g. ["Symposium"] or ["Exhibition"]
+  article_url: string | null;
+  featured_image: string | null;
+  category: string;
+  tags: string[];
+  published_at: string;   // ISO
+  event_type: string;     // 'exhibition' | 'conference' | …
+  start_date: string;     // ISO
+  end_date: string;       // ISO
   venue: string;
   city: string;
   country: string;
-  start_date: string; // ISO string
-  end_date: string | null;
-  ticket_price?: string;
-  featured_image_url: string | null;
-  layout_type: 'banner' | 'list' | 'past' | string;
-  status: 'draft' | 'published' | 'archived';
-  registration_url?: string;
+  views: number;
+  likes: number;
+}
+
+export interface EventsPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
 }
 
 export interface EventWebsitePayload {
@@ -239,4 +254,22 @@ export interface OverviewArticle {
   featured_image_url: string | null;
   read_time?: number;
   published_at?: string | null;
+}
+
+export interface DesignTechItem {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  read_time: number;
+  category: string[];
+  featured_image_url: string | null;
+  layout_type: "featured" | "card" | "compact";
+  extra?: {
+    checklistTitle?: string;
+    checklistDesc?: string;
+    checklistItems?: string[];
+    buttonText?: string;
+    buttonUrl?: string;
+  };
 }
