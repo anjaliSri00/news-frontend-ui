@@ -11,6 +11,12 @@ const SPECIAL_CATEGORY_SLUGS = new Set([
   'furniture',  
   'design-tech',
   'showroom-showcase',
+  'special-reports',
+  'home-decor',
+  'products',
+  'projects',
+  'editorial',
+  'trends',
 ]);
 
 export function Nav() {
@@ -29,7 +35,7 @@ export function Nav() {
   // If not → top-level /:slug, otherwise → /category/:slug
   const href = resolvesAtCategoryRoute
     ? `/category/${cat.slug}`
-    : `/${cat.slug}`;
+    : `article/${cat.slug}`;
 
   const isActive = pathname === href || pathname.startsWith(`${href}/`);
 

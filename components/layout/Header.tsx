@@ -161,37 +161,37 @@ export function Header() {
             </div>
 
             <div className="pt-4 border-t border-slate-200 grid grid-cols-2 gap-2 text-xs">
-              <Link
+              {/* <Link
                 href="/about"
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-1 text-slate-600 hover:text-navy"
               >
                 About the Journal
-              </Link>
+              </Link> */}
               <Link
-                href="/contact"
+                href="/contact-us"
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-1 text-slate-600 hover:text-navy"
               >
                 Editorial Submissions
               </Link>
               <Link
-                href="/reports"
+                href="/category/special-reports"
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-1 text-slate-600 hover:text-navy"
               >
                 Special Reports
               </Link>
-              <Link
+              {/* <Link
                 href="/media"
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-1 text-slate-600 hover:text-navy"
               >
                 Podcast &amp; Video
-              </Link>
+              </Link> */}
             </div>
 
-            <div className="pt-2">
+            {/* <div className="pt-2">
               <Link
                 href="/subscribe"
                 onClick={() => setMobileMenuOpen(false)}
@@ -199,7 +199,7 @@ export function Header() {
               >
                 Subscribe to The Daily Brief
               </Link>
-            </div>
+            </div> */}
           </div>
         </div>
       )}
