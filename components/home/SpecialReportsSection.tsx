@@ -55,8 +55,8 @@ export function SpecialReportsSection({
                 {rep.category?.[0] || "Research"}
               </div>
 
-              <h3 className="text-xl font-serif text-white group-hover:text-blue-300 transition-colors leading-snug mb-2">
-                <Link href={`/article/${rep.slug}`}>
+              <h3 className="text-xl font-serif text-white transition-colors leading-snug mb-2">
+                <Link href={`/article/${rep.slug}?type=special-reports`}>
                   {rep.title}
                 </Link>
               </h3>

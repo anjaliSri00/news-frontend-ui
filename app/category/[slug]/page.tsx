@@ -9,7 +9,12 @@ import type { Article, CategorySlug } from "@/lib/models";
 import { Link } from "@/lib/router";
 import fetchApiResponse from "@/helper/api_data_store";
 import ShowroomsPage from "../../showroom-showcase/page";
-import type { FurnitureItem, NewsArticle, ProductItem, ProjectItem } from "@/types/editorial";
+import type {
+  FurnitureItem,
+  NewsArticle,
+  ProductItem,
+  ProjectItem,
+} from "@/types/editorial";
 import { mapNewsToArticle } from "@/lib/mappers/news";
 import TrendsCategoryPage from "@/app/trends/page";
 import { ProjectsPage } from "@/components/pages/ProjectsPage";
@@ -584,56 +589,49 @@ async function CategoryContent({
     );
   }
 
-if (slug === "products") {
-  let products: ProductItem[] = [];
+  if (slug === "products") {
+    let products: ProductItem[] = [];
 
-  try {
-    const res = await fetchApiResponse<{
-      products: ProductItem[];
-    }>(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/v1/products?status=published&limit=100`,
-      {
-        cache: "no-store",
+    try {
+      const res = await fetchApiResponse<{
+        products: ProductItem[];
+      }>(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/products?status=published&limit=100`,
+        {
+          cache: "no-store",
+        },
+      );
+
+      if (res.meta?.status === 200 && Array.isArray(res.data?.products)) {
+        products = res.data.products;
       }
-    );
-
-    if (
-      res.meta?.status === 200 &&
-      Array.isArray(res.data?.products)
-    ) {
-      products = res.data.products;
+    } catch (err) {
+      console.error("[products] fetch failed", err);
     }
-  } catch (err) {
-    console.error("[products] fetch failed", err);
+
+    if (products.length === 0) {
+      return (
+        <div className="max-w-7xl mx-auto px-4 py-20 text-center">
+          <h1 className="text-3xl font-serif text-navy mb-4">
+            No Products Yet
+          </h1>
+
+          <p className="text-sm text-slate-500 mb-6">
+            Products will appear here once they are published.
+          </p>
+
+          <Link
+            href="/"
+            className="inline-block px-4 py-2 bg-navy text-white text-xs uppercase tracking-wider"
+          >
+            Back to Homepage
+          </Link>
+        </div>
+      );
+    }
+
+    return <ProductsPage products={products} />;
   }
-
-  if (products.length === 0) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-3xl font-serif text-navy mb-4">
-          No Products Yet
-        </h1>
-
-        <p className="text-sm text-slate-500 mb-6">
-          Products will appear here once they are published.
-        </p>
-
-        <Link
-          href="/"
-          className="inline-block px-4 py-2 bg-navy text-white text-xs uppercase tracking-wider"
-        >
-          Back to Homepage
-        </Link>
-      </div>
-    );
-  }
-
-  return (
-    <ProductsPage
-      products={products}
-    />
-  );
-}
 
   if (slug === "showroom-showcase") {
     return <ShowroomsPage />;
@@ -641,144 +639,127 @@ if (slug === "products") {
   if (slug === "trends") {
     return <TrendsCategoryPage />;
   }
-if (slug === "projects") {
-  let projects: ProjectItem[] = [];
+  if (slug === "projects") {
+    let projects: ProjectItem[] = [];
 
-  try {
-    const res = await fetchApiResponse<{
-      projects: ProjectItem[];
-    }>(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/v1/projects?status=published&limit=100`,
-      {
-        cache: "no-store",
+    try {
+      const res = await fetchApiResponse<{
+        projects: ProjectItem[];
+      }>(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/projects?status=published&limit=100`,
+        {
+          cache: "no-store",
+        },
+      );
+
+      if (res.meta?.status === 200 && Array.isArray(res.data?.projects)) {
+        projects = res.data.projects;
       }
-    );
-
-    if (
-      res.meta?.status === 200 &&
-      Array.isArray(res.data?.projects)
-    ) {
-      projects = res.data.projects;
+    } catch (err) {
+      console.error("[projects] fetch failed", err);
     }
-  } catch (err) {
-    console.error("[projects] fetch failed", err);
+
+    if (projects.length === 0) {
+      return (
+        <div className="max-w-7xl mx-auto px-4 py-20 text-center">
+          <h1 className="text-3xl font-serif text-navy mb-4">
+            No Projects Yet
+          </h1>
+
+          <p className="text-sm text-slate-500">
+            Published projects will appear here soon.
+          </p>
+        </div>
+      );
+    }
+
+    return <ProjectsPage projects={projects} />;
   }
+  if (slug === "special-reports") {
+    let reports: NewsItem[] = [];
 
-  if (projects.length === 0) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-3xl font-serif text-navy mb-4">
-          No Projects Yet
-        </h1>
+    try {
+      const res = await fetchApiResponse<{
+        news: NewsItem[];
+      }>(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/news?news_type=special&status=published&limit=100`,
+        {
+          cache: "no-store",
+        },
+      );
 
-        <p className="text-sm text-slate-500">
-          Published projects will appear here soon.
-        </p>
-      </div>
-    );
-  }
-
-  return <ProjectsPage projects={projects} />;
-}
- if (slug === "special-reports") {
-  let reports: NewsItem[] = [];
-
-  try {
-    const res = await fetchApiResponse<{
-      news: NewsItem[];
-    }>(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/v1/news?news_type=special&status=published&limit=100`,
-      {
-        cache: "no-store",
+      if (res.meta?.status === 200 && Array.isArray(res.data?.news)) {
+        reports = res.data.news;
       }
-    );
-
-    if (
-      res.meta?.status === 200 &&
-      Array.isArray(res.data?.news)
-    ) {
-      reports = res.data.news;
+    } catch (err) {
+      console.error("[special-reports] fetch failed", err);
     }
-  } catch (err) {
-    console.error(
-      "[special-reports] fetch failed",
-      err
-    );
+
+    if (reports.length === 0) {
+      return (
+        <div className="max-w-7xl mx-auto px-4 py-20 text-center">
+          <h1 className="text-3xl font-serif text-navy mb-4">
+            No Special Reports Yet
+          </h1>
+
+          <p className="text-sm text-slate-500 mb-6">
+            Special reports will appear here once published.
+          </p>
+
+          <Link
+            href="/"
+            className="inline-block px-4 py-2 bg-navy text-white text-xs uppercase tracking-wider"
+          >
+            Back to Homepage
+          </Link>
+        </div>
+      );
+    }
+
+    return <SpecialReportsPage reports={reports} />;
   }
-
-  if (reports.length === 0) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-3xl font-serif text-navy mb-4">
-          No Special Reports Yet
-        </h1>
-
-        <p className="text-sm text-slate-500 mb-6">
-          Special reports will appear here once
-          published.
-        </p>
-
-        <Link
-          href="/"
-          className="inline-block px-4 py-2 bg-navy text-white text-xs uppercase tracking-wider"
-        >
-          Back to Homepage
-        </Link>
-      </div>
-    );
-  }
-
-  return (
-    <SpecialReportsPage
-      reports={reports}
-    />
-  );
-}
   if (slug === "furniture") {
-  let furnitureItems: FurnitureItem[] = [];
+    let furnitureItems: FurnitureItem[] = [];
 
-  try {
-    const res = await fetchApiResponse<{ furniture: FurnitureItem[] }>(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/v1/furniture?status=published&limit=48`,
-      {
-        cache: "no-store",
-      },
-    );
+    try {
+      const res = await fetchApiResponse<{ furniture: FurnitureItem[] }>(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/furniture?status=published&limit=48`,
+        {
+          cache: "no-store",
+        },
+      );
 
-    if (
-      res.meta?.status === 200 &&
-      Array.isArray(res.data?.furniture)
-    ) {
-      furnitureItems = res.data.furniture;
+      if (res.meta?.status === 200 && Array.isArray(res.data?.furniture)) {
+        furnitureItems = res.data.furniture;
+      }
+    } catch (err) {
+      console.error("[furniture] fetch failed", err);
     }
-  } catch (err) {
-    console.error("[furniture] fetch failed", err);
+
+    if (furnitureItems.length === 0) {
+      return (
+        <div className="max-w-7xl mx-auto px-4 py-20 text-center">
+          <h1 className="text-3xl font-serif text-navy mb-4">
+            No Furniture Pieces Yet
+          </h1>
+
+          <p className="text-sm text-slate-500 mb-6">
+            New pieces from the furniture desk will appear here as soon as they
+            are published.
+          </p>
+
+          <Link
+            href="/"
+            className="inline-block px-4 py-2 bg-navy text-white text-xs uppercase tracking-wider"
+          >
+            Back to Homepage
+          </Link>
+        </div>
+      );
+    }
+
+    return <FurniturePage items={furnitureItems} />;
   }
-
-  if (furnitureItems.length === 0) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-3xl font-serif text-navy mb-4">
-          No Furniture Pieces Yet
-        </h1>
-
-        <p className="text-sm text-slate-500 mb-6">
-          New pieces from the furniture desk will appear here as soon as
-          they are published.
-        </p>
-
-        <Link
-          href="/"
-          className="inline-block px-4 py-2 bg-navy text-white text-xs uppercase tracking-wider"
-        >
-          Back to Homepage
-        </Link>
-      </div>
-    );
-  }
-
-  return <FurniturePage items={furnitureItems} />;
-}
 
   // 5. Default category — FETCH real data
   const category = getCategoryBySlug(slug as CategorySlug);

@@ -19,7 +19,7 @@ export function Nav() {
   return (
     <nav className="bg-white max-sm:hidden border-b border-slate-200">
       <div className="max-w-screen-3xl w-full mx-auto px-4 lg:px-18">
-        <div className="flex items-center justify-between overflow-x-auto no-scrollbar gap-8 sm:gap-10 lg:gap-14 py-3">
+        <div className="flex items-center justify-between overflow-x-auto no-scrollbar gap-6 sm:gap-8 lg:gap-10 py-3">
          {CATEGORIES.map((cat) => {
   // Will /category/:slug actually render, or 404?
   const resolvesAtCategoryRoute =

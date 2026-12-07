@@ -49,7 +49,7 @@ export function FurnitureSection({
               </div>
 
               <h3 className="text-lg font-serif text-navy transition-colors leading-snug mb-2 line-clamp-2">
-                <Link href={`/article/${item.slug}`}>
+                <Link href={`/article/${item.slug}?type=furniture`}>
                   {item.title}
                 </Link>
               </h3>

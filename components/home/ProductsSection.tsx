@@ -49,9 +49,9 @@ export function ProductsSection({
               </div>
 
               <h3 className="text-base font-serif text-navy transition-colors leading-snug mb-1.5 line-clamp-2">
-                <Link href={`/product/${prod.slug}`}>
+                {/* <Link href={`/article/${prod.slug}`}> */}
                   {prod.title}
-                </Link>
+                {/* </Link> */}
               </h3>
 
               <p className="text-xs text-slate-500 mb-2 font-mono truncate">

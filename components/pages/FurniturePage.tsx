@@ -108,7 +108,7 @@ export function FurniturePage({
                   </div>
 
                   <h3 className="text-lg font-serif text-navy leading-snug mb-2 line-clamp-2">
-                    <Link href={`/article/${item.slug}`}>
+                    <Link href={`/article/${item.slug}?type=furniture`}>
                       {item.title}
                     </Link>
                   </h3>
@@ -125,7 +125,7 @@ export function FurniturePage({
                     </span>
 
                     <Link
-                      href={`/article/${item.slug}`}
+                      href={`/article/${item.slug}?type=furniture`}
                       className="text-navy font-medium hover:text-accent-blue"
                     >
                       Read →

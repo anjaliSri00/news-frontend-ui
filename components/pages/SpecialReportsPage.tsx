@@ -123,8 +123,8 @@ export function SpecialReportsPage({
                 </div>
 
                 {/* Title */}
-                <h3 className="text-xl font-serif text-white group-hover:text-blue-300 transition-colors leading-snug mb-2 line-clamp-2">
-                  <Link href={`/article/${rep.slug}`}>{rep.title}</Link>
+                <h3 className="text-xl font-serif text-white transition-colors leading-snug mb-2 line-clamp-2">
+                  <Link href={`/article/${rep.slug}?type=special-reports`}>{rep.title}</Link>
                 </h3>
 
                 {/* Excerpt */}

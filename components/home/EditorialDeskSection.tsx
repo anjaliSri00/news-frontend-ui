@@ -107,7 +107,7 @@ export function EditorialDeskSection({
 
                   <h4 className="text-base font-serif text-navy transition-colors leading-snug mb-2 line-clamp-2">
                     <Link
-                      href={`/article/${item.slug}`}
+                      href={`/article/${item.slug}?type=editorial`}
                     >
                       {item.title}
                     </Link>

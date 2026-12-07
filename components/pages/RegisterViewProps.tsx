@@ -164,9 +164,7 @@ export function RegisterView({onNavigate, onSelectMonograph, onRegisterSuccess, 
                 </span>
                 Return to Publication
               </button>
-              {/* <span className="inline-block px-3 py-1 bg-[#f6f3f2] text-[#000615] text-[11px] font-label-md tracking-[0.14em] uppercase self-start sm:self-auto">
-                Membership &amp; Patronage · Autumn Issue
-              </span> */}
+              
             </div>
 
             <div className="space-y-4 mb-8">
@@ -261,7 +259,7 @@ export function RegisterView({onNavigate, onSelectMonograph, onRegisterSuccess, 
                     value={mobile}
                     onChange={(e) => setMobile(e.target.value)}
                     disabled={isSubmitting}
-                    placeholder="+41 79 123 45 67"
+                    placeholder="+91 9191220023"
                     required
                     className="w-full bg-[#F9F8F6] border border-[#E2DFD8]/60 px-4 py-3 pl-11 font-body-md text-[15px] text-[#000615] placeholder:text-[#75777e] focus:outline-none focus:bg-[#ffffff] focus:border-[#0b1f3a] transition-colors disabled:opacity-60"
                   />
