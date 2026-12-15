@@ -19,10 +19,9 @@ export function EventFilters() {
           </select>
           <select className="bg-surface-container-lowest border border-border-subtle px-space-sm py-space-xs font-body-sm text-on-surface focus:outline-none focus:border-primary">
             <option>All Cities</option>
-            <option>London</option>
-            <option>Basel</option>
-            <option>Tokyo</option>
-            <option>New York</option>
+            <option>Gurgaon</option>
+            <option>Noida</option>
+            <option>Delhi</option>
           </select>
           <select className="bg-surface-container-lowest border border-border-subtle px-space-sm py-space-xs font-body-sm text-on-surface focus:outline-none focus:border-primary">
             <option>All Types</option>

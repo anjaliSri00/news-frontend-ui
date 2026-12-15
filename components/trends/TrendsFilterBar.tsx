@@ -3,20 +3,45 @@
 
 import React, { useState } from 'react';
 import { Search, ChevronDown } from 'lucide-react';
+import type { TrendItem } from '@/types/editorial';
+
+const CATEGORY_LABELS: Record<string, string> = {
+  color: 'Colour Narratives',
+  material: 'Materiality & Surfaces',
+  style: 'Style Shifts',
+  technology: 'Technology',
+  lifestyle: 'Lifestyle',
+  furniture: 'Furniture',
+  interior: 'Interior',
+  general: 'General',
+};
 
 interface TrendsFilterBarProps {
+  trends?: TrendItem[];
   onSearch?: (query: string) => void;
   onSort?: (sortType: string) => void;
+  onFilter?: (category: string) => void;
 }
 
-export function TrendsFilterBar({ onSearch, onSort }: TrendsFilterBarProps) {
-  const filters = [
-    { label: 'All Forecasts (38)', value: 'all' },
-    { label: 'Colour Narratives (8)', value: 'colour' },
-    { label: 'Materiality & Surfaces (11)', value: 'materiality' },
-    { label: 'Spatial Layouts (7)', value: 'spatial' },
-    { label: 'Bio-Circularity (6)', value: 'bio' },
-    { label: 'Acoustic Ecologies (6)', value: 'acoustic' },
+export function TrendsFilterBar({
+  trends = [],
+  onSearch,
+  onSort,
+  onFilter,
+}: TrendsFilterBarProps) {
+  /* ── Build filters dynamically: { category: count } ── */
+  const counts: Record<string, number> = {};
+  trends.forEach((t) => {
+    const cat = t.trend_category || 'general';
+    counts[cat] = (counts[cat] || 0) + 1;
+  });
+
+  const filters: Array<{ label: string; value: string }> = [
+    { label: `All Forecasts (${trends.length})`, value: 'all' },
+    ...Object.entries(counts).map(([key, count]) => ({
+      label: `${CATEGORY_LABELS[key] || key} (${count})`,
+      value: key,
+    })),
   ];
 
   const [activeFilter, setActiveFilter] = useState('all');
@@ -29,7 +54,10 @@ export function TrendsFilterBar({ onSearch, onSort }: TrendsFilterBarProps) {
           {filters.map((filter) => (
             <button
               key={filter.value}
-              onClick={() => setActiveFilter(filter.value)}
+              onClick={() => {
+                setActiveFilter(filter.value);
+                onFilter?.(filter.value);
+              }}
               className={`font-label-md text-label-md uppercase tracking-wider px-4 py-2 font-semibold whitespace-nowrap transition-colors ${
                 activeFilter === filter.value
                   ? 'bg-primary text-on-primary'

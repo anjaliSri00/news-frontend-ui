@@ -10,6 +10,8 @@ import { Link } from "@/lib/router";
 import fetchApiResponse from "@/helper/api_data_store";
 import ShowroomsPage from "../../showroom-showcase/page";
 import type {
+  DesignTechExtra,
+  DesignTechItem,
   FurnitureItem,
   NewsArticle,
   ProductItem,
@@ -55,17 +57,33 @@ function mapFurnitureItem(f: FurnitureItem): FurnitureProduct {
     imageUrl: f.featured_image_url ?? "",
   };
 }
-
-interface DesignTechItem {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  read_time: number;
-  category: string[];
-  featured_image_url: string | null;
-  layout_type: "featured" | "card" | "compact";
+interface DesignTechPayload extends Partial<DesignTechItem> {
+  extra?: DesignTechExtra;
 }
+const emptyDraft: DesignTechPayload = {
+  title: "",
+  excerpt: "",
+  content: "",
+  category: ["design_tech"],
+  featured_image_url: "",
+  read_time: 5,
+  layout_type: "featured",
+  status: "draft",
+  is_active: true,
+  extra: {
+    checklistTitle: "Before you specify a smart home",
+    checklistDesc:
+      "Four questions to ask before adding another connected device:",
+    checklistItems: [
+      "Does it work offline?",
+      "Who owns the data?",
+      "Can it be repaired?",
+      "Will it age gracefully?",
+    ],
+    buttonText: "Read the checklist",
+    buttonUrl: "/category/design-tech",
+  },
+};
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -253,7 +271,7 @@ async function CategoryContent({
       console.error("Failed to load design tech articles:", error);
     }
 
-    // Empty state — restyled to match the publication language
+    /* ── Empty state ── */
     if (articles.length === 0) {
       return (
         <div className="min-h-screen bg-surface-container-lowest px-gutter py-20">
@@ -278,11 +296,99 @@ async function CategoryContent({
       );
     }
 
-    const featured =
-      articles.find((a) => a.layout_type === "featured") || articles[0];
-    const remaining = articles.filter((a) => a.id !== featured.id);
-    const sideArticles = remaining.slice(0, 2);
-    const gridArticles = remaining.slice(2);
+   /* ── Header ── */
+const headerItem = articles.find((a) => a.layout_type === "header");
+const headerExtra = headerItem?.extra ?? {};
+const asText = (v: unknown, fallback: string) =>
+  typeof v === "string" && v.trim() ? v.trim() : fallback;
+
+const headerData = {
+  subtitle: asText(headerExtra.headerSubtitle, "Spatial Intelligence"),
+  title: asText(headerExtra.headerTitle, "Design Tech"),
+  description: asText(
+    headerExtra.headerDescription,
+    "Where technology meets spatial intelligence — from smart-home systems to the tools quietly reshaping how we design."
+  ),
+  edition: asText(headerExtra.headerEdition, "Spatial Intelligence Edition"),
+  updateText: asText(headerExtra.headerUpdateText, "Updated Weekly"),
+};
+
+/* ── Everything except the header ── */
+const contentArticles = articles.filter((a) => a.layout_type !== "header");
+
+const byNewest = (a: DesignTechItem, b: DesignTechItem) =>
+  new Date(b.published_at ?? 0).getTime() -
+  new Date(a.published_at ?? 0).getTime();
+
+/* ── Hero: latest featured (fallback: latest card, then first content item) ── */
+const featuredPool = contentArticles.filter(
+  (a) => a.layout_type === "featured"
+);
+
+const featured =
+  featuredPool.sort(byNewest)[0] ||
+  contentArticles
+    .filter((a) => a.layout_type === "card")
+    .sort(byNewest)[0] ||
+  contentArticles[0];
+
+/* ── Remaining featured → demote into the card pool ── */
+const extraFeatured = contentArticles.filter(
+  (a) => a.layout_type === "featured" && a.id !== featured.id
+);
+
+const cardPool = contentArticles.filter(
+  (a) => a.layout_type === "card" && a.id !== featured.id
+);
+
+/* Sort the merged pool newest-first so older featured blend in naturally */
+const cards = contentArticles
+  .filter((a) => a.id !== featured.id && a.layout_type !== "compact")
+  .sort(byNewest);
+
+const compactBoxes = contentArticles.filter(
+  (a) => a.layout_type === "compact"
+);
+
+/* Split cards by image presence */
+const cardsWithImage = cards.filter((a) => !!a.featured_image_url);
+const cardsWithoutImage = cards.filter((a) => !a.featured_image_url);
+const compactItemsForGrid = compactBoxes.filter(
+  (box) =>
+    !!box.title?.trim() &&
+    !!box.slug?.trim() &&
+    !!box.featured_image_url?.trim()
+);
+
+/* Sidebar: no-image cards + compact briefs */
+const sideCards = cardsWithoutImage;
+const gridArticles = [...cardsWithImage, ...compactItemsForGrid].sort(byNewest);
+
+
+    if (contentArticles.length === 0) {
+      return (
+        <div className="min-h-screen bg-surface-container-lowest px-gutter py-20">
+          {/* render the header section first (optional) */}
+          <div className="max-w-3xl mx-auto text-center space-y-6">
+            <span className="font-label-md text-label-md tracking-[0.2em] text-accent-rust uppercase font-semibold block">
+              {headerData.title}
+            </span>
+            <h1 className="font-headline-lg text-headline-lg font-serif text-primary tracking-tight leading-tight">
+              No Design Tech Dispatches Filed
+            </h1>
+            <p className="font-body-lg text-body-lg text-on-surface-variant font-light">
+              {headerData.description}
+            </p>
+            <Link
+              href="/"
+              className="inline-block bg-primary text-on-primary font-label-md text-label-md uppercase tracking-widest px-8 py-3.5 hover:bg-accent-rust transition-colors font-semibold"
+            >
+              Back to Homepage
+            </Link>
+          </div>
+        </div>
+      );
+    }
 
     return (
       <div className="bg-surface-container-lowest min-h-screen">
@@ -293,18 +399,17 @@ async function CategoryContent({
               <span>Category</span>
               <span className="text-outline-variant">/</span>
               <span className="text-on-surface-variant font-medium">
-                Spatial Intelligence
+                {headerData.subtitle}
               </span>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-8">
               <div className="lg:col-span-8 space-y-4">
-                <h1 className="font-headline-xl text-headline-xl tracking-tight text-primary font-serif uppercase leading-none">
-                  Design Tech
+                <h1 className="font-headline-xl text-headline-xl tracking-tight text-primary max-sm:text-4xl uppercase leading-none">
+                  {headerData.title}
                 </h1>
                 <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl font-light leading-relaxed">
-                  Where technology meets spatial intelligence — from smart-home
-                  systems to the tools quietly reshaping how we design.
+                  {headerData.description}
                 </p>
               </div>
 
@@ -314,12 +419,12 @@ async function CategoryContent({
                     Editorial Registry
                   </span>
                   <div className="font-label-md text-label-md text-secondary tracking-wider uppercase flex items-center gap-2">
-                    <span>{articles.length} Dispatches</span>
+                    <span>{contentArticles.length} Dispatches</span>
                     <span className="text-outline-variant">•</span>
-                    <span>Updated Weekly</span>
+                    <span>{headerData.updateText}</span>
                   </div>
                   <span className="font-label-md text-label-md text-accent-rust tracking-widest uppercase font-semibold">
-                    Spatial Intelligence Edition
+                    {headerData.edition}
                   </span>
                 </div>
               </div>
@@ -341,7 +446,7 @@ async function CategoryContent({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={featured.featured_image_url}
-                      alt={featured.title}
+                      alt={featured.title || ""}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                   ) : (
@@ -390,65 +495,115 @@ async function CategoryContent({
                 </div>
               </article>
 
-              {/* Side articles — col 5 */}
+              {/* Side column — col 5 (cards + compact briefs) */}
               <div className="lg:col-span-5 flex flex-col gap-gutter">
-                {sideArticles.map((article) => (
-                  <article
-                    key={article.id}
-                    className="bg-surface-container-lowest p-6 flex flex-col sm:flex-row lg:flex-col gap-5 group cursor-pointer"
-                  >
-                    <Link
-                      href={`/article/${article.slug}?type=design_tech`}
-                      className="sm:w-1/2 lg:w-full aspect-[16/10] overflow-hidden block"
+                {sideCards.map((article) => {
+                  const hasImage = !!article.featured_image_url;
+                  return (
+                    <article
+                      key={article.id}
+                      className="bg-surface-container-lowest p-6 flex flex-col gap-4 group cursor-pointer"
                     >
-                      {article.featured_image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={article.featured_image_url}
-                          alt={article.title}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-primary flex items-center justify-center">
-                          <span className="font-headline-sm text-headline-sm font-serif text-primary-fixed-dim uppercase tracking-wider">
-                            {article.category?.[0] || "Design Tech"}
+                      {hasImage && (
+                        <Link
+                          href={`/article/${article.slug}?type=design_tech`}
+                          className="aspect-[16/10] overflow-hidden block"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={article.featured_image_url!}
+                            alt={article.title || ""}
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          />
+                        </Link>
+                      )}
+
+                      <div className="flex flex-col justify-between space-y-3">
+                        <div className="space-y-2">
+                          <span className="font-label-md text-label-md uppercase tracking-[0.2em] text-accent-rust font-semibold">
+                            {article.category?.[0] || "Design Tech"} • Dispatch
+                          </span>
+                          <h3 className="font-headline-md text-headline-md font-serif text-primary tracking-tight leading-snug group-hover:text-accent-rust transition-colors">
+                            <Link
+                              href={`/article/${article.slug}?type=design_tech`}
+                            >
+                              {article.title}
+                            </Link>
+                          </h3>
+                          <p className="font-body-md text-body-md text-on-surface-variant line-clamp-3">
+                            {article.excerpt}
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between pt-2 font-body-sm text-body-sm text-secondary">
+                          <span>{article.read_time || 5} min read</span>
+                          <span className="font-label-md text-label-md uppercase tracking-wider text-primary font-semibold">
+                            →
                           </span>
                         </div>
-                      )}
-                    </Link>
+                      </div>
+                    </article>
+                  );
+                })}
 
-                    <div className="sm:w-1/2 lg:w-full flex flex-col justify-between space-y-3">
-                      <div className="space-y-2">
-                        <span className="font-label-md text-label-md uppercase tracking-[0.2em] text-accent-rust font-semibold">
-                          {article.category?.[0] || "Design Tech"} • Dispatch
+                {/* Compact "Practical Brief" boxes */}
+                {compactBoxes.map((box) =>  {
+                 const checklistItems = box.extra?.checklistItems ?? [];
+
+  return (
+                  <article
+                    key={box.id}
+                    className="bg-surface-container-lowest border border-outline-variant p-6 flex flex-col"
+                  >
+                    <span className="font-label-md text-label-md uppercase tracking-[0.1em] text-accent-rust font-bold mb-3">
+                      The Practical Brief
+                    </span>
+
+                    <h3 className="font-headline-md text-headline-md font-serif text-primary mb-3 leading-snug">
+                      {box.extra?.checklistTitle ||
+                        "Before you specify a smart home"}
+                    </h3>
+
+                    <p className="font-body-md text-body-md text-on-surface-variant mb-5 leading-relaxed">
+                      {box.extra?.checklistDesc ||
+                        "Four questions to ask before adding another connected device:"}
+                    </p>
+
+                    {checklistItems.length > 0 && (
+                      <ol className="space-y-3 font-body-md text-body-md text-on-surface">
+                        {checklistItems.map(
+                          (item: string, idx: number) => (
+                            <li key={idx} className="flex items-start gap-2.5">
+                              <span className="font-mono text-[11px] font-bold text-accent-rust mt-0.5 shrink-0">
+                                {String(idx + 1).padStart(2, "0")}
+                              </span>
+                              <span className="leading-tight">{item}</span>
+                            </li>
+                          ),
+                        )}
+                      </ol>
+                    )}
+
+                    <div className="pt-5 border-t border-outline-variant mt-6">
+                      <Link
+                        href={box.extra?.buttonUrl || "/category/design-tech"}
+                        className="inline-flex items-center gap-1.5 font-label-md text-label-md uppercase tracking-wider font-bold text-accent-rust hover:text-primary transition-colors"
+                      >
+                        <span>
+                          {box.extra?.buttonText || "Read the checklist"}
                         </span>
-                        <h3 className="font-headline-md text-headline-md font-serif text-primary tracking-tight leading-snug group-hover:text-accent-rust transition-colors">
-                          <Link
-                            href={`/article/${article.slug}?type=design_tech`}
-                          >
-                            {article.title}
-                          </Link>
-                        </h3>
-                        <p className="font-body-md text-body-md text-on-surface-variant line-clamp-3">
-                          {article.excerpt}
-                        </p>
-                      </div>
-                      <div className="flex items-center justify-between pt-2 font-body-sm text-body-sm text-secondary">
-                        <span>{article.read_time || 5} min read</span>
-                        <span className="font-label-md text-label-md uppercase tracking-wider text-primary font-semibold">
-                          →
-                        </span>
-                      </div>
+                        <span>→</span>
+                      </Link>
                     </div>
                   </article>
-                ))}
+  )
+                })}
               </div>
             </div>
           </div>
         </section>
 
-        {/* ───── Section 3: Filter bar (static, matches HTML) ───── */}
-        <section className="w-full px-gutter py-6 bg-surface-container-lowest sticky top-52 z-30 shadow-sm backdrop-blur-md">
+        {/* ───── Section 3: Filter bar (static) ───── */}
+        <section className="w-full px-gutter py-6 bg-surface-container-lowest z-30 shadow-sm backdrop-blur-md">
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-none">
               {[
@@ -497,7 +652,7 @@ async function CategoryContent({
           </div>
         </section>
 
-        {/* ───── Section 4: Grid of remaining dispatches ───── */}
+        {/* ───── Section 4: Grid of remaining CARD dispatches ───── */}
         {gridArticles.length > 0 && (
           <section className="w-full px-gutter py-16 bg-surface-container-lowest">
             <div className="max-w-7xl mx-auto space-y-12">
@@ -511,67 +666,67 @@ async function CategoryContent({
                   </h2>
                 </div>
                 <span className="font-label-md text-label-md text-secondary tracking-widest uppercase">
-                  Showing {gridArticles.length} of {articles.length} Documented
-                  Shifts
+                  Showing {gridArticles.length} of {cards.length} Card
+                  Dispatches
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
-                {gridArticles.map((article) => (
-                  <article
-                    key={article.id}
-                    className="flex flex-col group cursor-pointer"
-                  >
-                    <Link
-                      href={`/article/${article.slug}?type=design_tech`}
-                      className="aspect-[4/3] w-full overflow-hidden bg-surface-offwhite mb-4 block"
+                {gridArticles.map((article) => {
+                  const hasImage = !!article.featured_image_url;
+                  return (
+                    <article
+                      key={article.id}
+                      className={`flex flex-col group cursor-pointer ${
+                        hasImage
+                          ? ""
+                          : "bg-surface-container-lowest border border-outline-variant p-6"
+                      }`}
                     >
-                      {article.featured_image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={article.featured_image_url}
-                          alt={article.title}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-primary flex items-center justify-center">
-                          <span className="font-headline-sm text-headline-sm font-serif text-primary-fixed-dim uppercase tracking-wider">
-                            {article.category?.[0] || "Design Tech"}
-                          </span>
-                        </div>
-                      )}
-                    </Link>
-
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2 font-label-md text-label-md text-accent-rust uppercase tracking-wider font-semibold">
-                        <span>{article.category?.[0] || "Design Tech"}</span>
-                        <span className="text-outline-variant">•</span>
-                        <span className="text-secondary font-normal">
-                          Spatial Intelligence
-                        </span>
-                      </div>
-                      <h3 className="font-headline-md text-headline-md font-serif text-primary leading-snug group-hover:text-accent-rust transition-colors">
+                      {hasImage && (
                         <Link
                           href={`/article/${article.slug}?type=design_tech`}
+                          className="aspect-[4/3] w-full overflow-hidden bg-surface-offwhite mb-4 block"
                         >
-                          {article.title}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={article.featured_image_url!}
+                            alt={article.title || ""}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
                         </Link>
-                      </h3>
-                      <p className="font-body-md text-body-md text-on-surface-variant font-light line-clamp-2">
-                        {article.excerpt}
-                      </p>
-                      <div className="pt-3 flex items-center justify-between font-body-sm text-body-sm text-secondary">
-                        <span>Editorial Desk</span>
-                        <span className="font-label-md text-label-md tracking-wider uppercase text-primary font-semibold">
-                          {article.read_time || 5} min read
-                        </span>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
+                      )}
 
-              {/* Pagination — visual parity with the HTML reference */}
+                      <div className="space-y-2.5 flex flex-col flex-grow">
+                        <div className="flex items-center gap-2 font-label-md text-label-md text-accent-rust uppercase tracking-wider font-semibold">
+                          <span>{article.category?.[0] || "Design Tech"}</span>
+                          <span className="text-outline-variant">•</span>
+                          <span className="text-secondary font-normal">
+                            Spatial Intelligence
+                          </span>
+                        </div>
+                        <h3 className="font-headline-md text-headline-md font-serif text-primary leading-snug group-hover:text-accent-rust transition-colors">
+                          <Link
+                            href={`/article/${article.slug}?type=design_tech`}
+                          >
+                            {article.title}
+                          </Link>
+                        </h3>
+                        <p className="font-body-md text-body-md text-on-surface-variant font-light line-clamp-3 flex-grow">
+                          {article.excerpt}
+                        </p>
+                        <div className="pt-3 border-t border-outline-variant flex items-center justify-between font-body-sm text-body-sm text-secondary">
+                          <span>Editorial Desk</span>
+                          <span className="font-label-md text-label-md tracking-wider uppercase text-primary font-semibold">
+                            {article.read_time || 5} min read
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+              {/* Pagination */}
               <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <span className="font-label-md text-label-md text-secondary tracking-widest uppercase">
                   Page 01 of 01 • {articles.length} Total Analyses

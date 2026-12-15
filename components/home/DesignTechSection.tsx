@@ -2,24 +2,9 @@ import React from "react";
 import { Link } from "../../lib/router";
 import { SectionHeader } from "../shared/SectionHeader";
 import { ArrowRight } from "lucide-react";
+import { DesignTechItem } from "@/types/editorial";
 
-interface DesignTechItem {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  read_time: number;
-  category: string[];
-  featured_image_url: string | null;
-  layout_type: "featured" | "card" | "compact";
-  extra?: {
-    checklistTitle?: string;
-    checklistDesc?: string;
-    checklistItems?: string[];
-    buttonText?: string;
-    buttonUrl?: string;
-  };
-}
+
 
 interface DesignTechSectionProps {
   articles: DesignTechItem[];
@@ -65,7 +50,7 @@ export function DesignTechSection({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={featuredArticle.featured_image_url}
-                    alt={featuredArticle.title}
+                    alt={featuredArticle.title || ""}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                   />
                 )}

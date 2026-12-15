@@ -262,7 +262,6 @@ function AccountMenu({
             </p>
             <p className="text-sm text-slate-800 truncate">{email}</p>
           </div>
-
           {/* <Link
             href="/dashboard"
             role="menuitem"

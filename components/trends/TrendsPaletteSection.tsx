@@ -1,5 +1,17 @@
 // components/trends/TrendsPaletteSection.tsx
-const palettes = [
+import type { TrendItem } from '@/types/editorial';
+
+interface PaletteCard {
+  number: string;
+  kind: string;
+  title: string;
+  description: string;
+  colors: string[];
+  labels: string[];
+  count: number;
+}
+
+const FALLBACK_PALETTES: PaletteCard[] = [
   {
     number: '01',
     kind: 'Cool Monolith',
@@ -42,7 +54,27 @@ const palettes = [
   },
 ];
 
-export function TrendsPaletteSection() {
+export function TrendsPaletteSection({
+  trends = [],
+}: {
+  trends?: TrendItem[];
+}) {
+  /* ── Build palettes from trends that actually have colors ── */
+  const dynamic: PaletteCard[] = trends
+    .filter((t) => t.colors && t.colors.length >= 2)
+    .slice(0, 4)
+    .map((t, i) => ({
+      number: String(i + 1).padStart(2, '0'),
+      kind: t.trend_category || 'Palette',
+      title: t.title,
+      description: t.excerpt || '',
+      colors: t.colors.slice(0, 4),
+      labels: [],
+      count: 0,
+    }));
+
+  const palettes = dynamic.length > 0 ? dynamic : FALLBACK_PALETTES;
+
   return (
     <section className="w-full px-gutter py-12 bg-primary text-on-primary">
       <div className="max-w-7xl mx-auto space-y-8">
@@ -56,7 +88,8 @@ export function TrendsPaletteSection() {
             </h2>
           </div>
           <p className="font-body-md text-body-md text-on-primary-container max-w-md font-light">
-            Four distinct chromatic and structural directions documented through current atelier prototypes and architectural finishes.
+            Four distinct chromatic and structural directions documented through
+            current atelier prototypes and architectural finishes.
           </p>
         </div>
 
@@ -75,7 +108,9 @@ export function TrendsPaletteSection() {
                     {p.kind}
                   </span>
                 </div>
-                <h3 className="font-headline-md text-headline-md font-serif text-on-primary">{p.title}</h3>
+                <h3 className="font-headline-md text-headline-md font-serif text-on-primary">
+                  {p.title}
+                </h3>
                 <p className="font-body-sm text-body-sm text-on-primary-container font-light">
                   {p.description}
                 </p>
@@ -92,18 +127,24 @@ export function TrendsPaletteSection() {
                     />
                   ))}
                 </div>
-                <div className="flex justify-between font-label-md text-[11px] text-on-primary-container tracking-wider uppercase pt-1">
-                  {p.labels.map((label) => (
-                    <span key={label}>{label}</span>
-                  ))}
-                </div>
-                <a
-                  className="inline-flex items-center gap-1 font-label-md text-label-md uppercase tracking-wider text-primary-fixed hover:text-on-primary pt-2 transition-colors"
-                  href="#"
-                >
-                  <span>Inspect {p.count} Applications</span>
-                  <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                </a>
+                {p.labels.length > 0 && (
+                  <div className="flex justify-between font-label-md text-[11px] text-on-primary-container tracking-wider uppercase pt-1">
+                    {p.labels.map((label) => (
+                      <span key={label}>{label}</span>
+                    ))}
+                  </div>
+                )}
+                {p.count > 0 && (
+                  <a
+                    className="inline-flex items-center gap-1 font-label-md text-label-md uppercase tracking-wider text-primary-fixed hover:text-on-primary pt-2 transition-colors"
+                    href="#"
+                  >
+                    <span>Inspect {p.count} Applications</span>
+                    <span className="material-symbols-outlined text-[14px]">
+                      arrow_forward
+                    </span>
+                  </a>
+                )}
               </div>
             </div>
           ))}

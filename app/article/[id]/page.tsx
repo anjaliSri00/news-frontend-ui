@@ -174,7 +174,7 @@ function ArticleContent() {
 
       {(article.featured_image_url || article.featured_image) && (
         <section className="max-w-6xl mx-auto px-4 sm:px-6 mb-12">
-          <div className="aspect-[5/3] w-full overflow-hidden bg-slate-100">
+          <div className="aspect-[4/2] w-full overflow-hidden bg-slate-100">
             <img
               src={article.featured_image_url || article.featured_image}
               alt={article.title}

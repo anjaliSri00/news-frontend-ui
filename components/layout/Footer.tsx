@@ -69,7 +69,7 @@ export function Footer({year}:FooterProps) {
               <ul className="space-y-2">
                 {/* <li><Link href="/about" className="hover:text-navy transition-colors">About us</Link></li> */}
                 {/* <li><Link href="/about#team" className="hover:text-navy transition-colors">Our editorial team</Link></li> */}
-                <li><Link href="/category/reports" className="hover:text-navy transition-colors">Special Reports</Link></li>
+                <li><Link href="/category/special-reports" className="hover:text-navy transition-colors">Special Reports</Link></li>
                 <li><Link href="/media" className="hover:text-navy transition-colors">Podcast &amp; Video</Link></li>
                 <li><Link href="/contact-us" className="hover:text-navy transition-colors">Contact &amp; submissions</Link></li>
                 <li><Link href="/contact#partner" className="hover:text-navy transition-colors">Partner with us</Link></li>
@@ -85,7 +85,7 @@ export function Footer({year}:FooterProps) {
                 <li><a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-navy transition-colors">Instagram ↗</a></li>
                 <li><a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-navy transition-colors">LinkedIn ↗</a></li>
                 <li><a href="https://pinterest.com" target="_blank" rel="noreferrer" className="hover:text-navy transition-colors">Pinterest ↗</a></li>
-                <li><Link href="/reports" className="hover:text-navy transition-colors">RSS feed ↗</Link></li>
+                <li><Link href="/category/special-reports" className="hover:text-navy transition-colors">RSS feed ↗</Link></li>
               </ul>
             </div>
           </div>
@@ -98,11 +98,11 @@ export function Footer({year}:FooterProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/about" className="hover:text-navy">Privacy Policy</Link>
-            <Link href="/about" className="hover:text-navy">Terms of Use</Link>
-            <Link href="/about" className="hover:text-navy">Cookie Policy</Link>
-            <Link href="/about" className="hover:text-navy">Accessibility</Link>
-            <Link href="/about" className="hover:text-navy">Editorial Standards</Link>
+            <Link href="/" className="hover:text-navy">Privacy Policy</Link>
+            <Link href="/" className="hover:text-navy">Terms of Use</Link>
+            <Link href="/" className="hover:text-navy">Cookie Policy</Link>
+            <Link href="/" className="hover:text-navy">Accessibility</Link>
+            <Link href="/" className="hover:text-navy">Editorial Standards</Link>
           </div>
 
           <button

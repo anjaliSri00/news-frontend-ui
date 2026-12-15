@@ -12,9 +12,9 @@ export function TrendsSection({
   trends,
 }: TrendsSectionProps) {
   const threads = [
-    { label: 'Adaptive reuse', href: '/projects' },
-    { label: 'Quiet technology', href: '/design-tech' },
-    { label: 'Circular materials', href: '/reports' },
+    { label: 'Adaptive reuse', href: '/category/projects' },
+    { label: 'Quiet technology', href: '/category/design-tech' },
+    { label: 'Circular materials', href: '/category/special-reports' },
     { label: 'New domestic rituals', href: '/category/home-decor' },
   ];
 

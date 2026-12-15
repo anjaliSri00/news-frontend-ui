@@ -155,16 +155,74 @@ export interface ProductItem {
   layout_type: string;
 }
 
+// types/editorial.ts
+export type TrendStatus = 'draft' | 'published' | 'archived';
+
+export interface GalleryImage {
+  url: string;
+  alt?: string;
+  caption?: string;
+}
+
 export interface TrendItem {
   id: string;
-  title: string;
+  code: string;
   slug: string;
+  title: string;
   excerpt: string;
-  category: string[]; // e.g. ["design"]
-  trend_category: string; // e.g. "color", "material", etc.
-  featured_image_url: string | null;
+  content: string;
+  forecast: string | null;
   read_time?: number;
+  category: string[];
+  tags: string[];
+  trend_category: string;
+  season: string;
+  year: number;
+  confidence_level: string;
+  region: string;
+  colors: string[];
+  materials: string[];
+  styles: string[];
+  sources: string[];
+  related_trend_ids: string[];
+  featured_image_url: string | null;
+  gallery: (GalleryImage | string)[];
+  layout_type: string;
   published_at: string | null;
+  views: number;
+  likes?: number;
+  extra: Record<string, unknown>;
+  // Admin-visible:
+  is_active?: boolean;
+  status?: TrendStatus;
+}
+
+export interface TrendPayload {
+  id?: string;
+  slug?: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  forecast?: string | null;
+  read_time?: number;
+  category: string[];
+  tags: string[];
+  trend_category: string;
+  season: string;
+  year: number;
+  confidence_level: string;
+  region: string;
+  colors: string[];
+  materials: string[];
+  styles: string[];
+  sources: string[];
+  related_trend_ids: string[];
+  featured_image_url: string;
+  gallery: (GalleryImage | string)[];
+  layout_type: string;
+  status: TrendStatus;
+  is_active: boolean;
+  extra: Record<string, unknown>;
 }
 
 export interface ProjectItem {
@@ -183,18 +241,45 @@ export interface ProjectItem {
 }
 
 
+// types/editorial.ts
 export interface ShowroomItem {
   id: string;
+  code?: string | null;
   title: string;
   slug: string;
-  excerpt: string;
-  city?: string;
-  country?: string;
-  brand?: string;
-  featured_image_url: string | null;
-  published_at?: string;
-  read_time?: number;
-  layout_type?: string;
+  excerpt?: string | null;
+  content?: string | null;
+  read_time?: number | null;
+
+  category?: string[];
+  tags?: string[];
+
+  brand?: string | null;
+  address?: string | null;          // ← add this
+  city?: string | null;
+  country?: string | null;
+
+  contact_phone?: string | null;
+  contact_email?: string | null;
+  website_url?: string | null;
+
+  opening_hours?: Record<string, string> | null; 
+  coordinates?: Record<string, number> | null;
+
+  featured_image_url?: string | null;
+  gallery?: Array<{ url?: string; alt?: string | null; caption?: string | null }>;
+
+  layout_type?: 'featured' | 'card' | string | null;
+  is_featured?: boolean;
+  is_active?: boolean;
+  status?: 'draft' | 'published' | 'archived';
+
+  published_at?: string | null;
+  views?: number;
+  extra?: Record<string, unknown>;
+
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface EditorialItem {
@@ -255,21 +340,44 @@ export interface OverviewArticle {
   read_time?: number;
   published_at?: string | null;
 }
+export interface DesignTechExtra {
+  checklistTitle?: string;
+  checklistDesc?: string;
+  checklistItems?: string[];
+  buttonText?: string;
+  buttonUrl?: string;
+  [key: string]: unknown;
+}
 
 export interface DesignTechItem {
   id: string;
-  title: string;
+  code?: string | null;
+  title?: string | null;
   slug: string;
-  excerpt: string;
-  read_time: number;
-  category: string[];
-  featured_image_url: string | null;
-  layout_type: "featured" | "card" | "compact";
-  extra?: {
-    checklistTitle?: string;
-    checklistDesc?: string;
-    checklistItems?: string[];
-    buttonText?: string;
-    buttonUrl?: string;
-  };
+  excerpt?: string | null;
+  content?: string | null;
+  read_time?: number | null;
+
+  category?: string[];
+  tags?: string[];
+
+  featured_image_url?: string | null;
+  gallery?: Array<{
+    url?: string;
+    alt?: string | null;
+    caption?: string | null;
+  }>;
+
+  layout_type?: "featured" | "card" | "compact" | string | null;
+  is_active?: boolean;
+  is_featured?: boolean;
+  status?: "draft" | "published" | "archived";
+
+  published_at?: string | null;
+  views?: number;
+
+  extra?: DesignTechExtra | null; 
+
+  created_at?: string;
+  updated_at?: string;
 }

@@ -1,12 +1,92 @@
 // components/trends/TrendsNewsletter.tsx
 'use client';
 
-export function TrendsNewsletter() {
+import type { TrendItem } from '@/types/editorial';
+
+/* ── Extract monograph info from a trend's extra field ── */
+interface MonographMeta {
+  volume: string;
+  edition: string;
+  status: 'available' | 'backorder' | 'archive' | string;
+  order: number;
+  slug: string;
+}
+
+function extractMonographs(trends: TrendItem[]): MonographMeta[] {
+  return trends
+    .filter((t) => t.extra?.monograph === true)
+    .map((t) => {
+      const x = (t.extra || {}) as Record<string, unknown>;
+      return {
+        volume:
+          typeof x.volume === 'string' ? x.volume : t.title,
+        edition:
+          typeof x.edition === 'string'
+            ? x.edition
+            : `${t.season} ${t.year}`,
+        status:
+          typeof x.status === 'string' ? x.status : 'archive',
+        order: typeof x.order === 'number' ? x.order : 999,
+        slug: t.slug,
+      };
+    })
+    .sort((a, b) => a.order - b.order);
+}
+
+/* ── Fallback monographs (matches original hardcoded copy) ── */
+const FALLBACK_MONOGRAPHS: MonographMeta[] = [
+  {
+    volume: 'Volume IV: The Vernacular Tactile',
+    edition: 'Autumn / Winter 2026 Edition',
+    status: 'available',
+    order: 1,
+    slug: '',
+  },
+  {
+    volume: 'Volume III: Monolithic Stone & Light',
+    edition: 'Spring / Summer 2026 Archive',
+    status: 'backorder',
+    order: 2,
+    slug: '',
+  },
+  {
+    volume: 'Volume II: Quiet Electronics',
+    edition: 'Annual Special Dossier 2025',
+    status: 'archive',
+    order: 3,
+    slug: '',
+  },
+];
+
+export function TrendsNewsletter({
+  trends = [],
+}: {
+  trends?: TrendItem[];
+}) {
+  const dynamicMonographs = extractMonographs(trends);
+  const monographs =
+    dynamicMonographs.length > 0
+      ? dynamicMonographs
+      : FALLBACK_MONOGRAPHS;
+
+  /* ── Map status → colour class ── */
+  const statusColor = (s: string) => {
+    switch (s.toLowerCase()) {
+      case 'available':
+        return 'text-accent-rust';
+      case 'backorder':
+        return 'text-secondary';
+      case 'archive':
+      default:
+        return 'text-outline';
+    }
+  };
+
   return (
     <section className="w-full px-gutter py-16 bg-surface-offwhite">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
-          {/* Form (col 7) */}
+          {/* Form (col 7) — unchanged */}
           <div className="lg:col-span-7 bg-surface-container-lowest p-8 md:p-12 space-y-6">
             <div className="space-y-2">
               <span className="font-label-md text-label-md uppercase tracking-[0.25em] text-accent-rust font-semibold block">
@@ -16,7 +96,9 @@ export function TrendsNewsletter() {
                 Trend Intelligence in Your Atelier
               </h3>
               <p className="font-body-md text-body-md text-on-surface-variant font-light max-w-xl">
-                Receive confidential chromatic palettes, material spec audits, and sociological interior forecasts before they enter market circulation. Written for practicing studios.
+                Receive confidential chromatic palettes, material spec audits,
+                and sociological interior forecasts before they enter market
+                circulation. Written for practicing studios.
               </p>
             </div>
 
@@ -47,7 +129,7 @@ export function TrendsNewsletter() {
             </div>
           </div>
 
-          {/* Monographs (col 5) */}
+          {/* Monographs (col 5) — now dynamic */}
           <div className="lg:col-span-5 bg-surface-container-lowest p-8 md:p-10 space-y-6">
             <div className="space-y-1">
               <span className="font-label-md text-label-md uppercase tracking-widest text-primary font-semibold block">
@@ -58,38 +140,41 @@ export function TrendsNewsletter() {
               </span>
             </div>
             <ul className="space-y-4 font-body-md text-body-md">
-              <li className="flex items-start justify-between pb-3.5">
-                <div>
-                  <a className="font-serif text-headline-sm text-primary hover:text-accent-rust transition-colors block" href="#">
-                    Volume IV: The Vernacular Tactile
-                  </a>
-                  <span className="font-body-sm text-body-sm text-secondary">Autumn / Winter 2026 Edition</span>
-                </div>
-                <span className="font-label-md text-label-md text-accent-rust uppercase font-semibold">Available</span>
-              </li>
-              <li className="flex items-start justify-between pb-3.5">
-                <div>
-                  <a className="font-serif text-headline-sm text-primary hover:text-accent-rust transition-colors block" href="#">
-                    Volume III: Monolithic Stone &amp; Light
-                  </a>
-                  <span className="font-body-sm text-body-sm text-secondary">Spring / Summer 2026 Archive</span>
-                </div>
-                <span className="font-label-md text-label-md text-secondary uppercase font-semibold">Backorder</span>
-              </li>
-              <li className="flex items-start justify-between pb-3.5">
-                <div>
-                  <a className="font-serif text-headline-sm text-primary hover:text-accent-rust transition-colors block" href="#">
-                    Volume II: Quiet Electronics
-                  </a>
-                  <span className="font-body-sm text-body-sm text-secondary">Annual Special Dossier 2025</span>
-                </div>
-                <span className="font-label-md text-label-md text-outline uppercase font-semibold">Archive</span>
-              </li>
+              {monographs.map((m, i) => (
+                <li
+                  key={`${m.volume}-${i}`}
+                  className="flex items-start justify-between pb-3.5"
+                >
+                  <div>
+                    <a
+                      className="font-serif text-headline-sm text-primary hover:text-accent-rust transition-colors block"
+                      href={m.slug ? `/trends/${m.slug}` : '#'}
+                    >
+                      {m.volume}
+                    </a>
+                    <span className="font-body-sm text-body-sm text-secondary">
+                      {m.edition}
+                    </span>
+                  </div>
+                  <span
+                    className={`font-label-md text-label-md uppercase font-semibold ${statusColor(
+                      m.status
+                    )}`}
+                  >
+                    {m.status}
+                  </span>
+                </li>
+              ))}
             </ul>
             <div className="pt-2">
-              <a className="font-label-md text-label-md uppercase tracking-widest text-primary font-semibold hover:text-accent-rust transition-colors inline-flex items-center gap-1" href="#">
+              <a
+                className="font-label-md text-label-md uppercase tracking-widest text-primary font-semibold hover:text-accent-rust transition-colors inline-flex items-center gap-1"
+                href="#"
+              >
                 <span>View Archival Slipcase Library</span>
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                <span className="material-symbols-outlined text-[16px]">
+                  arrow_forward
+                </span>
               </a>
             </div>
           </div>

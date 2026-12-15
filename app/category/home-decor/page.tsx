@@ -1,5 +1,6 @@
 // app/category/home-decor/page.tsx
 
+import { Fragment } from "react";
 import Link from "next/link";
 
 interface HomeDecorArticle {
@@ -14,7 +15,7 @@ interface HomeDecorArticle {
   published_at: string | null;
   room_type: string;
   style: string;
-  layout_type: "featured" | "medium" | "compact";
+  layout_type: "featured" | "medium" | "compact" | "hero";
   views: number;
   likes: number;
   read_time?: number;
@@ -30,19 +31,40 @@ async function getHomeDecorArticles(): Promise<HomeDecorArticle[]> {
 
   const body = await res.json();
 
-  return body?.meta?.status === 200
-    ? body.data.home_decor
-    : [];
+  return body?.meta?.status === 200 ? body.data.home_decor : [];
 }
+
+/* ── Static fallback used only when no hero article is published ── */
+const FALLBACK_HERO = {
+  categoryLabel: "Seasonal Monograph",
+  title: "The Architecture of Stillness: Materiality & Domestic Space",
+  excerpt:
+    "An inquiry into how raw tactile surfaces, restrained geometry and controlled illumination cultivate psychological refuge in contemporary residential design.",
+  featured_image:
+    "https://lh3.googleusercontent.com/aida-public/AB6AXuAnH3eGIMntHVYNzBV5p_jyNrFYwCv3K-f_t7ZfSOCpNr0HRPTVOdi-WaH6-6ZHm4I3Oq5lBgWuGol7vvy5nrDnEy96pXlIN2juztr1ag8hy8giwDdMfFp7d2V3Sf64wndfMwGWMtLnnkyccW5cAp6qyUBSvtL18J16hPHIIBVHfexVgtK0ZDwkRlVn6ccS0lGK8vtzedaKthSbie9JmILDt1AJy7dPdC27aVJ3sn46j0uyPJ6JkhSt",
+  href: "#featured-articles",
+  ctaLabel: "Explore Edition",
+};
+
+const FALLBACK_TICKER_TAGS = [
+  "Spatial Interventions",
+  "Lighting Studies",
+  "Material Science",
+];
+
 export default async function HomePage() {
-   const articles = await getHomeDecorArticles()
+  const articles = await getHomeDecorArticles();
 
   const formatDate = (iso: string | null) => {
     if (!iso) return "";
     const d = new Date(iso);
     return Number.isNaN(d.getTime())
       ? ""
-      : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      : d.toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
   };
 
   const formatCategory = (category: string) =>
@@ -54,73 +76,148 @@ export default async function HomePage() {
   const formatRoomType = (room: string) =>
     room.charAt(0).toUpperCase() + room.slice(1);
 
-  // ─── Slices per section ("another data value" = different combinations) ──
-  const criticalHero = articles[0];
-  const criticalSmall = articles.slice(1, 3);
+  /* ─── Hero (API-driven: layout_type === "hero") ────────────────────── */
+  const heroArticle = articles.find((a) => a.layout_type === "hero");
+
+  // Everything except the hero is eligible for the grid sections below,
+  // so a single article is never shown twice on the page.
+  const nonHeroArticles = articles.filter((a) => a.layout_type !== "hero");
+
+  const hero = heroArticle
+    ? {
+        categoryLabel: formatCategory(heroArticle.category),
+        title: heroArticle.title,
+        excerpt: heroArticle.excerpt,
+        featured_image: heroArticle.featured_image,
+        href: `/home-decor/${heroArticle.slug}`,
+        ctaLabel: "Read the Feature",
+      }
+    : FALLBACK_HERO;
+
+  /* ─── Ticker tags — sourced from hero's tags, split on "/" for display */
+  const tickerTags: string[] =
+    heroArticle && heroArticle.tags && heroArticle.tags.length > 0
+      ? heroArticle.tags
+          .flatMap((tag) => tag.split("/").map((t) => t.trim()))
+          .filter(Boolean)
+      : FALLBACK_TICKER_TAGS;
+
+  /* ─── Section slices from the non-hero articles ──────────────────── */
+  const criticalHero = nonHeroArticles[0];
+  const criticalSmall = nonHeroArticles.slice(1, 3);
 
   const lightingItems =
-    articles.length >= 4
-      ? articles.slice(1, 4)
-      : articles.slice(0, 3);
+    nonHeroArticles.length >= 4
+      ? nonHeroArticles.slice(1, 4)
+      : nonHeroArticles.slice(0, 3);
 
-  const archiveItems = articles.slice(0, 4);
+  const archiveItems = nonHeroArticles.slice(0, 4);
+
+  /* ─── Total reading time (dynamic; falls back to 45 min) ─────────── */
+  const totalReadTime = articles.reduce(
+    (sum, a) => sum + (a.read_time || 0),
+    0
+  );
+
+  const heroHrefIsAnchor = hero.href.startsWith("#");
+
+  /* ─── Archive filter categories — from API, deduped & formatted ──── */
+const archiveFilterCategories = Array.from(
+  new Set(
+    nonHeroArticles
+      .map((a) => a.category)
+      .filter(Boolean)
+      .map((c) => formatCategory(c))
+  )
+).slice(0, 5); // cap so the row doesn't overflow
+
+/* ─── Fallback list when API is empty (kept for parity) ──────────── */
+const fallbackArchiveItems: Array<[string, string, string[]]> = [
+  ["Milan, Italy", "The Brera Gallery Apartment Renovation", ["Residential"]],
+  ["Hokkaido, Japan", "Concrete Monolith Amidst Snowscapes", ["Minimal"]],
+  ["Oaxaca, Mexico", "Sun-Dried Brick Courtyard Residence", ["Material"]],
+  [
+    "Zurich, Switzerland",
+    "Adaptive Reuse of an Industrial Flour Mill",
+    ["Adaptive Reuse"],
+  ],
+];
+
+const fallbackFilterCategories = ["Living Room", "Bedroom", "Home Decor", "Minimal"];
 
   return (
     <>
       <main className="w-full bg-surface">
         <div className="flex flex-col w-full bg-surface text-on-surface">
-          {/* ── Hero (unchanged) ─────────────────────────────────── */}
+          {/* ── Hero (API-driven) ────────────────────────────────── */}
           <section className="relative w-full min-h-192 flex flex-col justify-center px-gutter pb-space-xl pt-space-xl overflow-hidden bg-surface-offwhite">
             <div
               className="absolute inset-0 opacity-40 mix-blend-multiply bg-cover bg-center pointer-events-none"
               aria-hidden="true"
               style={{
-                backgroundImage:
-                  "url('https://lh3.googleusercontent.com/aida-public/AB6AXuAnH3eGIMntHVYNzBV5p_jyNrFYwCv3K-f_t7ZfSOCpNr0HRPTVOdi-WaH6-6ZHm4I3Oq5lBgWuGol7vvy5nrDnEy96pXlIN2juztr1ag8hy8giwDdMfFp7d2V3Sf64wndfMwGWMtLnnkyccW5cAp6qyUBSvtL18J16hPHIIBVHfexVgtK0ZDwkRlVn6ccS0lGK8vtzedaKthSbie9JmILDt1AJy7dPdC27aVJ3sn46j0uyPJ6JkhSt')",
+                backgroundImage: hero.featured_image
+                  ? `url('${hero.featured_image}')`
+                  : undefined,
               }}
             />
             <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-space-md items-end">
               <div className="lg:col-span-8 flex flex-col gap-space-sm">
+                {/* Category label above title — string from API */}
                 <div className="flex items-center gap-space-xs text-label-md uppercase tracking-wider text-primary">
-                  <span>Seasonal Monograph</span>
-                  <span>/</span>
-                  <span>Vol. 42</span>
+                  <span>{hero.categoryLabel}</span>
                 </div>
-                <h1 className="font-headline-xl text-headline-xl text-primary max-w-3xl">
-                  The Architecture of Stillness: Materiality &amp; Domestic Space
+
+                <h1 className="font-headline-xl text-headline-xl max-sm:text-4xl text-primary max-w-3xl">
+                  {hero.title}
                 </h1>
-                <p className="font-body-lg text-body-lg font-normal max-w-2xl mt-space-xs">
-                  An inquiry into how raw tactile surfaces, restrained geometry and
-                  controlled illumination cultivate psychological refuge in
-                  contemporary residential design.
-                </p>
+                {hero.excerpt && (
+                  <p className="font-body-lg text-body-lg font-normal max-w-2xl mt-space-xs">
+                    {hero.excerpt}
+                  </p>
+                )}
               </div>
               <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-center">
-                <a
-                  href="#featured-articles"
-                  className="bg-primary-container text-on-primary px-8 py-4 text-label-md uppercase tracking-wider hover:bg-surface hover:text-primary transition-all border border-primary-container"
-                >
-                  Explore Edition
-                </a>
+                {heroHrefIsAnchor ? (
+                  <a
+                    href={hero.href}
+                    className="bg-primary-container text-on-primary px-8 py-4 text-label-md uppercase tracking-wider hover:bg-surface hover:text-primary transition-all border border-primary-container"
+                  >
+                    {hero.ctaLabel}
+                  </a>
+                ) : (
+                  <Link
+                    href={hero.href}
+                    className="bg-primary-container text-on-primary px-8 py-4 text-label-md uppercase tracking-wider hover:bg-surface hover:text-primary transition-all border border-primary-container"
+                  >
+                    {hero.ctaLabel}
+                  </Link>
+                )}
               </div>
             </div>
           </section>
 
-          {/* ── Editorial Ticker (static) ────────────────────────── */}
+          {/* ── Editorial Ticker — tags from API ─────────────────── */}
           <section className="w-full bg-surface-container-low py-space-sm px-gutter">
             <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-space-md text-body-sm text-on-surface-variant">
-              <div className="flex items-center gap-space-sm">
+              <div className="flex flex-wrap items-center gap-space-sm">
                 <span className="text-primary font-bold">Curated Essays</span>
-                <span>•</span>
-                <span>Spatial Interventions</span>
-                <span>•</span>
-                <span>Lighting Studies</span>
-                <span>•</span>
-                <span>Material Science</span>
+                {tickerTags.map((tag, i) => (
+                  <Fragment key={`${tag}-${i}`}>
+                    <span>•</span>
+                    <span>{tag}</span>
+                  </Fragment>
+                ))}
               </div>
               <div className="flex items-center gap-space-sm">
-                <span className="material-symbols-outlined text-sm">schedule</span>
-                <span>Estimated reading time: 45 min total</span>
+                <span className="material-symbols-outlined text-sm">
+                  schedule
+                </span>
+                <span>
+                  Estimated reading time:{" "}
+                  {totalReadTime > 0
+                    ? `${totalReadTime} min total`
+                    : "45 min total"}
+                </span>
               </div>
             </div>
           </section>
@@ -144,32 +241,38 @@ export default async function HomePage() {
                 className="hidden sm:flex items-center gap-space-xs text-label-md uppercase tracking-wider text-primary hover:opacity-75"
               >
                 View All Articles
-                <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                <span className="material-symbols-outlined text-sm">
+                  arrow_forward
+                </span>
               </a>
             </div>
 
             {criticalHero ? (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
                 <article className="lg:col-span-8 flex flex-col group cursor-pointer">
-                  <div
-                    className="w-full h-[480px] bg-cover bg-center overflow-hidden mb-space-sm bg-surface-container"
+                  <Link
+                    href={`/home-decor/${criticalHero.slug}`}
+                    className="w-full h-[480px] bg-cover bg-center overflow-hidden mb-space-sm bg-surface-container block"
                     style={{
                       backgroundImage: criticalHero.featured_image
                         ? `url('${criticalHero.featured_image}')`
                         : undefined,
                     }}
+                    aria-label={criticalHero.title}
                   >
                     <div className="w-full h-full bg-primary/0 group-hover:bg-primary/10 transition-colors" />
-                  </div>
+                  </Link>
                   <div className="flex flex-col gap-space-xs">
                     <div className="flex items-center gap-space-sm text-label-md uppercase tracking-wider text-primary">
                       <span>{formatCategory(criticalHero.category)}</span>
                       <span>—</span>
                       <span>{formatDate(criticalHero.published_at)}</span>
                     </div>
-                    <h3 className="font-headline-md text-headline-md text-primary group-hover:opacity-80 transition-opacity">
-                      {criticalHero.title}
-                    </h3>
+                    <Link href={`/home-decor/${criticalHero.slug}`}>
+                      <h3 className="font-headline-md text-headline-md text-primary group-hover:opacity-80 transition-opacity">
+                        {criticalHero.title}
+                      </h3>
+                    </Link>
                     <p className="font-body-md text-body-md text-on-surface-variant line-clamp-2">
                       {criticalHero.excerpt}
                     </p>
@@ -182,21 +285,25 @@ export default async function HomePage() {
                       key={item.id}
                       className="flex flex-col group cursor-pointer"
                     >
-                      <div
-                        className="w-full h-52 bg-cover bg-center overflow-hidden mb-space-sm bg-surface-container"
+                      <Link
+                        href={`/home-decor/${item.slug}`}
+                        className="w-full h-52 bg-cover bg-center overflow-hidden mb-space-sm bg-surface-container block"
                         style={{
                           backgroundImage: item.featured_image
                             ? `url('${item.featured_image}')`
                             : undefined,
                         }}
+                        aria-label={item.title}
                       />
                       <div className="flex flex-col gap-space-xs">
                         <span className="text-label-md uppercase tracking-wider text-primary">
                           {formatCategory(item.category)}
                         </span>
-                        <h4 className="font-headline-sm text-headline-sm text-primary">
-                          {item.title}
-                        </h4>
+                        <Link href={`/home-decor/${item.slug}`}>
+                          <h4 className="font-headline-sm text-headline-sm text-primary hover:opacity-80">
+                            {item.title}
+                          </h4>
+                        </Link>
                         <p className="font-body-sm text-body-sm text-on-surface-variant">
                           {item.excerpt}
                         </p>
@@ -206,7 +313,7 @@ export default async function HomePage() {
                 </div>
               </div>
             ) : (
-              /* Fallback: mock content (unchanged, shows during loading/error) */
+              /* Fallback mock content (unchanged) */
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
                 <article className="lg:col-span-8 flex flex-col group cursor-pointer">
                   <div
@@ -317,13 +424,15 @@ export default async function HomePage() {
                     key={item.id}
                     className="flex flex-col group cursor-pointer"
                   >
-                    <div
-                      className="w-full h-80 bg-cover bg-center overflow-hidden mb-space-sm bg-surface-container"
+                    <Link
+                      href={`/home-decor/${item.slug}`}
+                      className="w-full h-80 bg-cover bg-center overflow-hidden mb-space-sm bg-surface-container block"
                       style={{
                         backgroundImage: item.featured_image
                           ? `url('${item.featured_image}')`
                           : undefined,
                       }}
+                      aria-label={item.title}
                     />
                     <div className="flex flex-col gap-space-xs">
                       <div className="flex items-center justify-between">
@@ -334,9 +443,11 @@ export default async function HomePage() {
                           {String(i + 1).padStart(2, "0")}
                         </span>
                       </div>
-                      <h3 className="font-headline-sm text-headline-sm text-primary">
-                        {item.title}
-                      </h3>
+                      <Link href={`/home-decor/${item.slug}`}>
+                        <h3 className="font-headline-sm text-headline-sm text-primary hover:opacity-80">
+                          {item.title}
+                        </h3>
+                      </Link>
                       <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
                         {item.excerpt}
                       </p>
@@ -345,7 +456,7 @@ export default async function HomePage() {
                 ))}
               </div>
             ) : (
-              /* Fallback: mock */
+              /* Fallback mock content (unchanged) */
               <div className="grid grid-cols-1 md:grid-cols-3 gap-space-md">
                 {[
                   {
@@ -398,7 +509,7 @@ export default async function HomePage() {
           </section>
 
           {/* ── Archive Preview — API-driven ─────────────────────── */}
-          <section className="w-full bg-surface-offwhite py-space-xl px-gutter my-space-lg">
+          {/* <section className="w-full bg-surface-offwhite py-space-xl px-gutter my-space-lg">
             <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
               <div className="lg:col-span-5 flex flex-col gap-space-md">
                 <span className="text-label-md uppercase tracking-wider text-primary">
@@ -432,7 +543,7 @@ export default async function HomePage() {
               <div className="lg:col-span-7 flex flex-col gap-space-sm">
                 {archiveItems.length > 0
                   ? archiveItems.map((item) => (
-                      <a
+                      <Link
                         key={item.id}
                         href={`/home-decor/${item.slug}`}
                         className="flex items-center justify-between py-space-sm border-b border-border-subtle group cursor-pointer hover:pl-space-xs transition-all"
@@ -449,7 +560,7 @@ export default async function HomePage() {
                         <span className="material-symbols-outlined text-on-surface-variant group-hover:text-primary">
                           arrow_outward
                         </span>
-                      </a>
+                      </Link>
                     ))
                   : [
                       ["Milan, Italy", "The Brera Gallery Apartment Renovation"],
@@ -477,7 +588,116 @@ export default async function HomePage() {
                     ))}
               </div>
             </div>
-          </section>
+          </section> */}
+          {/* ── Archive Preview — API-driven ─────────────────────── */}
+<section className="w-full bg-surface-offwhite py-space-xl px-gutter my-space-lg">
+  <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
+    <div className="lg:col-span-5 flex flex-col gap-space-md">
+      <span className="text-label-md uppercase tracking-wider text-primary">
+        Archive Index
+      </span>
+      <h2 className="font-headline-lg text-headline-lg text-primary">
+        Explore by Room &amp; Category
+      </h2>
+      <p className="font-body-lg text-body-lg text-on-surface-variant">
+        Browse our complete collection of home decor features — from living
+        room monographs to bedroom transformations, storage interventions,
+        and material studies across every room of the home.
+      </p>
+
+      <div className="flex flex-wrap gap-space-xs pt-space-xs">
+        <button className="bg-primary-container text-on-primary px-4 py-2 text-label-md uppercase tracking-wider">
+          All Works
+        </button>
+        {(archiveFilterCategories.length > 0
+          ? archiveFilterCategories
+          : fallbackFilterCategories
+        ).map((cat) => (
+          <button
+            key={cat}
+            className="bg-surface border border-border-subtle text-on-surface px-4 py-2 text-label-md uppercase tracking-wider hover:border-primary transition-colors"
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div className="lg:col-span-7 flex flex-col gap-space-sm">
+      {archiveItems.length > 0
+        ? archiveItems.map((item) => {
+            // Split any "Seasonal Monograph/ Vol. 1" into separate chips
+            const rowTags = (item.tags || [])
+              .flatMap((t) => t.split("/").map((s) => s.trim()))
+              .filter(Boolean);
+
+            return (
+              <Link
+                key={item.id}
+                href={`/home-decor/${item.slug}`}
+                className="flex items-start justify-between py-space-sm border-b border-border-subtle group cursor-pointer hover:pl-space-xs transition-all gap-space-sm"
+              >
+                <div className="flex flex-col flex-1 min-w-0">
+                  <span className="text-label-md text-on-surface-variant uppercase tracking-wider">
+                    {formatRoomType(item.room_type)} ·{" "}
+                    {formatCategory(item.category)}
+                  </span>
+                  <h4 className="font-headline-sm text-headline-sm text-primary mt-1">
+                    {item.title}
+                  </h4>
+                  {rowTags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {rowTags.map((tag, i) => (
+                        <span
+                          key={`${tag}-${i}`}
+                          className="text-[10px] px-2 py-0.5 bg-surface-container text-on-surface-variant rounded-full uppercase tracking-wider"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <span className="material-symbols-outlined text-on-surface-variant group-hover:text-primary mt-1 shrink-0">
+                  arrow_outward
+                </span>
+              </Link>
+            );
+          })
+        : fallbackArchiveItems.map(([loc, title, tags]) => (
+            <a
+              key={title}
+              href="#"
+              className="flex items-start justify-between py-space-sm border-b border-border-subtle group cursor-pointer hover:pl-space-xs transition-all gap-space-sm"
+            >
+              <div className="flex flex-col flex-1 min-w-0">
+                <span className="text-label-md text-on-surface-variant uppercase tracking-wider">
+                  {loc}
+                </span>
+                <h4 className="font-headline-sm text-headline-sm text-primary mt-1">
+                  {title}
+                </h4>
+                {tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {tags.map((tag, i) => (
+                      <span
+                        key={`${tag}-${i}`}
+                        className="text-[10px] px-2 py-0.5 bg-surface-container text-on-surface-variant rounded-full uppercase tracking-wider"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <span className="material-symbols-outlined text-on-surface-variant group-hover:text-primary mt-1 shrink-0">
+                arrow_outward
+              </span>
+            </a>
+          ))}
+    </div>
+  </div>
+</section>
 
           {/* ── Newsletter (static) ──────────────────────────────── */}
           <section className="max-w-5xl mx-auto w-full px-gutter py-space-xl text-center flex flex-col items-center gap-space-md">
