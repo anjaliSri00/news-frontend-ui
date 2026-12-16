@@ -47,7 +47,7 @@ export function LatestNewsSection({
         <SectionHeader
           kicker="The daily dispatch"
           title="Latest News"
-          viewAllHref="/category/latest-news"
+          // viewAllHref="/category/latest-news"
           viewAllText="View all news"
         />
 
